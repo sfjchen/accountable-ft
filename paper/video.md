@@ -1,20 +1,20 @@
 # 1-minute video script
 
-Jonathan Chen and Eitan Green, CS 224V fall 2026. About 150 spoken words, 60 seconds at a brisk pace. Every number is from the paper
+Jonathan Chen and Eitan Green, CS 224V fall 2026. About 169 spoken words, 60 seconds at a brisk pace. The wording follows the poster's summary cards. Every number is from the paper
 (`main.tex`) and poster (`poster.tex`), which name the logs.
 
 | Time | On screen | Voice |
 |---|---|---|
-| 0:00-0:08 | Poster title, then the Problem box | An AI agent's stated reason should tell you what it does when the facts change. Can fine-tuning alone give us that? |
-| 0:08-0:20 | Methods, Fig. 3, pointing at the real answer and then the simulator box | We fine-tune Qwen 9B on eligibility rules, with explanations checked by a rule engine. A frozen simulator never sees the case. It reads the model's answer and an edit, and predicts the new answer. |
-| 0:20-0:30 | Experiment 1, Fig. 4 | On invented rules it works. Explanation training adds 9.9 points of simulatability gain over a matched control, at equal accuracy. |
-| 0:30-0:42 | Experiment 2, Fig. 5 and 6, then the example in Conclusions | On real rules it does not transfer. The model cites a rule, misses its exception, and changes its answer on only 19 percent of the edits that should flip it. |
-| 0:42-0:52 | Experiment 3, Fig. 7 | What helps is training on real rules: 6.9 points more joint success on 2 held-out domains. That is still 13 to 23 percent, against 85 to 88 with a solver. |
-| 0:52-1:00 | Conclusions box | So train on real rules, and check explanations with a simulator that cannot see the case. |
+| 0:00-0:08 | Poster title, then the Problem section | AI agents now screen loans and benefits, and an audit needs their real reasons. Can fine-tuning make a model's explanations hold up on real rules it has not seen? |
+| 0:08-0:20 | Methods, Fig. 3, pointing at the Terminal window and then the simulator box | We fine-tune Qwen 9B to give a decision and an explanation, checked by a rule engine. A frozen simulator never sees the case. From the explanation and an edit, it predicts the new answer. |
+| 0:20-0:30 | Experiment 1, Fig. 4 | On invented rules it works. Training the model to explain makes its next answer 9.9 points easier to predict than a matched control, at equal accuracy. |
+| 0:30-0:42 | Experiment 2, Fig. 5 and 6, then Fig. 8 in Conclusions | On real rules it never saw, accuracy still rises, from 58 to 71 percent, but the gain disappears. The model changes its answer on only 19 percent of the edits that should flip it. |
+| 0:42-0:52 | Experiment 3, Fig. 7 | Training on real rules instead of half invented gives 6.9 points more right, correctly explained answers. That is still only 13 to 23 percent, against 85 to 88 with a solver. |
+| 0:52-1:00 | Conclusions section | So test and train on the real rules, and keep a solver or a check. |
 
 ## Recording notes
 
-- Record the 2 of us presenting the poster, or screen-record `poster.pdf` zoomed to each box. No terminal shot.
+- Record the 2 of us presenting the poster, or screen-record `poster.pdf` zoomed to each section. No terminal shot.
 - 1 speaker per half keeps the cuts simple: Jonathan 0:00-0:30, Eitan 0:30-1:00.
 - The link goes in the staff sheet "CS224V Final Project Presentations", our row.
 
