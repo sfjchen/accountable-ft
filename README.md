@@ -2,7 +2,7 @@
 
 Jonathan Chen and Eitan Green, CS 224V fall 2026.
 
-What we built: Qwen3.5-9B fine-tuned on eligibility rules (4 invented domains, 6 real ones), with labels and explanations from a rule engine. A frozen simulator that never sees the case reads the model's answer and an edit, and predicts the model's new answer. Paper: [paper/main.pdf](paper/main.pdf). Poster: [paper/poster.pdf](paper/poster.pdf).
+What we built: Qwen3.5-9B fine-tuned on eligibility rules (4 invented domains, 6 real ones), with labels and explanations from a rule engine. A frozen simulator that never sees the case reads the model's answer and an edit, and predicts the model's new answer. Paper: [paper/main.pdf](paper/main.pdf). Poster: [Google Slides](https://docs.google.com/presentation/d/1i7kE4FkqNIYatjKvQed9nHGFqtER-Hj3_XVbuF_Z2EE/edit?usp=sharing) and [paper/poster.pdf](paper/poster.pdf). 1-minute video, also our demo: [Google Drive](https://drive.google.com/file/d/1v_kbqastlsEKJ-g6a3phW-tfke8hh14r/view?usp=sharing).
 
 ## Results
 
