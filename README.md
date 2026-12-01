@@ -1,16 +1,6 @@
 # accountable-ft
 
-Jonathan Chen and Eitan Green, CS 224V fall 2026. Design, every cited result and the limits in [DECISIONS.md](DECISIONS.md), stack, clusters and commands in [OPS.md](OPS.md).
-
-## Enhancing Accountability of Models via Fine-tuning
-
-The project as the course lists it:
-
-> **Question:** Can fine-tuning make a model’s stated reasons and assumptions actually determine its decisions?
->
-> **Motivation:** A model may give a convincing explanation without relying on it to reach its answer. This makes it hard to tell whether the decision follows the stated rules, what the model assumed, or what would change the outcome. We want models whose decisions respond predictably when a decisive fact, assumption, or policy changes.
->
-> **Project:** Build training examples that pair a decision problem with a rule or policy, the relevant facts, and controlled changes to one fact or assumption. Fine-tune an open model to produce both a decision and an account of the reasons that determine it. Evaluate whether its decision changes when a stated decisive condition changes, stays stable when irrelevant details change, and accurately reports the assumptions it used. Begin with tasks where the correct outcome can be checked automatically.
+Jonathan Chen and Eitan Green, CS 224V fall 2026.
 
 What we built: Qwen3.5-9B fine-tuned on eligibility rules (4 invented domains, 6 real ones), with labels and explanations from a rule engine. A frozen simulator that never sees the case reads the model's answer and an edit, and predicts the model's new answer. Paper: [paper/main.pdf](paper/main.pdf). Poster: [paper/poster.pdf](paper/poster.pdf).
 
@@ -29,19 +19,6 @@ What we built: Qwen3.5-9B fine-tuned on eligibility rules (4 invented domains, 6
 - For real rules, train on real rules. Fine-tuning alone still reaches a sixth to a quarter of a solver pipeline.
 
 Evals (labels from `bash score.sh list`), in row order: `v1-gemini`, `dependent-grid-gemini` and `dependent-errors`, `arms-readout`, `r4i-readout`, `dependent-pool-base`, `fmla-base`, `dependent-pool-xe`, `fmla-xe`. Every other result, control and limit is in the paper and [DECISIONS.md](DECISIONS.md).
-
-## Demo
-
-No GPU or API key needed, about 3 minutes on a laptop (Python 3.12). A checkout takes 6.8 GB, mostly `runs/`. It rescores and replays committed model answers with the rule engine.
-
-1. Install: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
-2. Check the engine against brute-force enumeration: `.venv/bin/python -m pytest -q` (40 tests, of which the 3 training tests skip without `torch` and `transformers`)
-3. Unpack the IRS dependents cases: `gunzip -k data/dependent.jsonl.gz`
-4. Score 2 fine-tuned models on them, real-only (R4) and mixed (M), seed 0: `.venv/bin/python evaluate.py runs/dependent-rm-r4-account-e2-s0.jsonl runs/dependent-rm-mix-account-e2-s0.jsonl --data data/dependent.jsonl --bank data/dependent.bank.jsonl --json /tmp/demo-eval.json`
-
-5. Replay 1 case end to end: `.venv/bin/python demo.py` (`--pick 81` for another, `--list` for all 258). `--step` shows 1 step per screen for presenting, and [paper/demo.mp4](paper/demo.mp4) is a 1-minute recording of it (`vhs paper/demo.tape` re-records)
-
-Step 4 prints, per model, accuracy (`acc_maj`), explanation validity (`expl_valid`), joint success (`joint`) and, for the mixed model, the simulator scores from its committed Gemini passes. Step 5 calls no model. It prints a policy and case, the mixed model's stored answer, the engine's check of it, an edit, the simulator's stored prediction from the explanation alone and the model's stored answer on the edited case. The default case shows the failure the paper reports (the model cites a citizenship rule and misses its adoption exception), and `--pick 81` one where the simulator predicts a changed answer. Training, new answers and simulator passes need a GPU or Vertex access, with commands in [OPS.md](OPS.md).
 
 ## Files
 
