@@ -50,7 +50,7 @@
 
 % Title band: the title on 1 centered line, then authors, mentor and course on a 2nd line.
 \colorbox{band}{\parbox{\dimexpr\linewidth-2\fboxsep}{\centering\color{white}\vspace{0.14in}%
-  {\fontsize{56}{64}\selectfont\bfseries Can Fine-Tuning Make a Model's Stated Reasons Predict What It Does?}\\[0.14in]
+  {\fontsize{48}{58}\selectfont\bfseries Enhancing Model Accountability via Fine-Tuning: Does It Carry Over to Real Rules?}\\[0.14in]
   {\fontsize{28}{34}\selectfont \textbf{Jonathan Chen, Eitan Green}\qquad Mentor: Cyrus Zhou\qquad
     CS 224V, Fall 2026, Stanford University}\vspace{0.12in}}}
 
@@ -59,20 +59,20 @@
 \newcommand{\card}[2]{\parbox[t]{0.318\linewidth}{\raggedright
   {\fontsize{24}{29}\selectfont\bfseries #1}\\[0.06in]{\fontsize{20.5}{25.5}\selectfont #2}}}
 \colorbox{fillC}{\parbox{\dimexpr\linewidth-2\fboxsep}{\vspace{0.12in}%
-  \card{1. Invented rules}{Explanation training makes the model's next answer \textbf{9.9 points} easier to
-    predict, so its stated reason tells a reviewer more.}\hfill
-  \card{2. Real rules}{On real rules the model never trained on, the gain disappears. Results on invented rules do
-    not certify a deployed system.}\hfill
-  \card{3. Real or invented training data}{Training on real rules adds \textbf{6.9 points} of right, correctly
-    explained answers, to only 13--23\%. Keep a solver or a check.}\vspace{0.12in}}}
+  \card{1. Invented rules}{Training the model to explain its answers makes its next answer \textbf{9.9 points}
+    easier to predict, so its stated reason tells a reviewer more.}\hfill
+  \card{2. Real rules}{On real rules it never saw, the model gets more answers right, but its explanations stop
+    predicting what it does. Test on real rules.}\hfill
+  \card{3. Real or invented training data}{Training on real rules instead of half invented gives \textbf{6.9 points}
+    more right, correctly explained answers, but still only 13--23\%.}\vspace{0.12in}}}
 
 \vspace{0.05in}
 \begin{minipage}[t][\colht][s]{0.318\linewidth}
 \headtop{Problem}
 \begin{itemize}
 \item Agents screen loans and benefits. Audits need their real reasons.
-\item \textbf{Question:} with no solver in the loop, can fine-tuning make a model's stated reasons predict what it
-  does when the facts change?
+\item \textbf{Question:} does training on invented, real or mixed rules make a model's explanations hold up on
+  real rules it has not seen?
 \end{itemize}
 
 \head{Background}
@@ -126,9 +126,9 @@ gain. The control's gap is 1.6, so explanation training adds \textbf{+9.9} [6.6,
 
 \head{Experiment 2. Real rules never trained on}
 \setup{3 sets of 3,600 cases: 2 invented domains, 2 real (mortgage, SNAP), or all 4.}{IRS dependents.}
-{\centering\resizebox{0.82\linewidth}{!}{\figgain{7.2cm}{4.5cm}}\par}
-\figcap{5}{Simulatability gain added by explanation training, in points of simulator accuracy, 95\% CI. Blue =
-invented-rule tests, orange = real-rule tests. IRS rows: 3 training sets in the test we planned before the runs, which failed.}
+{\centering\includegraphics[width=0.84\linewidth]{alt/out/mpl_gain.pdf}\par}
+\figcap{5}{Blue = invented-rule tests, orange = real-rule tests. IRS rows: 3 training sets in the test we planned
+before the runs, which failed.}
 \vspace{0.1in}
 {\centering\resizebox{\linewidth}{!}{\figsim{real}{0.70}{0.73}{0.51}{0.79}{$-$3 pts}}\par}
 \figcap{6}{Same bars as Fig.~4, on IRS dependents, never trained on. The model's own explanation does not beat
@@ -147,8 +147,7 @@ another case's, and the baseline beats the simulator.}
 \item 4 real domains beat 2 + 2 by \hi{+6.9 points} [5.1, 8.6], in a test planned before the runs. Caveat: 16\% more tokens, familiar names.
 \item Adding invented rows: no gain on unseen real rules, $-$1.2 [$-$4.5, 2.1]. On mortgage with little real
   data: +6.6 [4.4, 8.7] at 2.9x the steps.
-\item Real training also fixes missed flips. After a right 1st answer, an edit that should flip it gets a right
-  2nd answer on 47\% vs 28\% (IRS) and 64\% vs 45\% (FMLA).
+\item Real training also fixes missed flips, with a right 2nd answer on 47\% vs 28\% (IRS), 64\% vs 45\% (FMLA).
 \end{itemize}
 
 \head{Conclusions}

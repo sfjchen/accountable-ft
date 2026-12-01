@@ -27,7 +27,7 @@ def save(fig, name):
     """
     Saves a figure as out/mpl_<name>.png and .svg.
     """
-    for ext in ("png", "svg"):
+    for ext in ("png", "svg", "pdf"):
         fig.savefig(f"out/mpl_{name}.{ext}", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
@@ -58,7 +58,7 @@ def gain():
     Draws the simulatability gain of each test with its 95% CI as a forest plot.
     """
     rs = rows("gain")
-    fig, ax = plt.subplots(figsize=(8, 3.3))
+    fig, ax = plt.subplots(figsize=(5.3, 2.5))
     for i, r in enumerate(rs):
         g, lo, hi = float(r["gain"]), float(r["lo"]), float(r["hi"])
         c, m = (INV, "o") if r["kind"] == "invented" else (REAL, "s")
@@ -70,7 +70,7 @@ def gain():
     ax.set_xlim(-14, 16)
     ax.grid(axis="x", color="#DDDDDD", lw=0.7)
     ax.set_axisbelow(True)
-    ax.set_xlabel("simulatability gain from explanation training (points, 95% CI)", color=GREY)
+    ax.set_xlabel("simulatability gain from explanation training (points, 95% CI)", color=GREY, fontsize=11)
     save(fig, "gain")
 
 
