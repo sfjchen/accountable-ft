@@ -1,0 +1,7 @@
+{
+ "model": "extract-gemini-3.5-flash-lite",
+ "like": "runs/dependent-x-rm-mix-account-e2-s0.jsonl",
+ "rows": 1136,
+ "errors": 2,
+ "cases_with_a_wrong_fact": 142
+}

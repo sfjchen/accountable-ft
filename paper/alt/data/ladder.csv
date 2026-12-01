@@ -1,0 +1,9 @@
+domain,row,kind,joint
+IRS dependents,"base model, untrained",base,2.4
+IRS dependents,trained: 2 invented + 2 real,mixed,14.4
+IRS dependents,trained: 4 real,real,22.5
+IRS dependents,"solver, no fine-tuning",solver,87.7
+FMLA leave,"base model, untrained",base,1.0
+FMLA leave,trained: 2 invented + 2 real,mixed,7.8
+FMLA leave,trained: 4 real,real,13.4
+FMLA leave,"solver, no fine-tuning",solver,85.2

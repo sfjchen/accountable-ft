@@ -1,0 +1,7 @@
+test,kind,gain,lo,hi
+"invented, new rule sets",invented,9.9,6.6,13.1
+"invented, new domain",invented,9.9,6.6,12.9
+"mortgage, new rule sets",real,0.8,-3.6,5.0
+"IRS, invented-only",real,-7.9,-11.2,-4.4
+"IRS, real-only",real,-4.3,-9.0,0.3
+"IRS, mixed",real,-3.1,-8.5,2.0

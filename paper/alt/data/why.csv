@@ -1,0 +1,6 @@
+bar,part,share
+"When an edit should flip the answer (1,386 edits), the model",changes it,19
+"When an edit should flip the answer (1,386 edits), the model",keeps its old answer,81
+"Its 2,309 wrong decisions, by the rule the explanation cites",a rule that an exception waives,30
+"Its 2,309 wrong decisions, by the rule the explanation cites",a rule for the other kind of dependent,31
+"Its 2,309 wrong decisions, by the rule the explanation cites",neither pattern,39

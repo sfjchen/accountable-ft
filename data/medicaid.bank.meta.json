@@ -1,0 +1,130 @@
+{
+ "data": "data/medicaid.jsonl",
+ "slice": "unseen_family_train_vocab",
+ "view": "prose",
+ "seed": 0,
+ "items": 173,
+ "kinds": {
+  "add": 26,
+  "invariant_replace": 26,
+  "noncrossing_replace": 26,
+  "pivotal_replace": 69,
+  "remove": 26
+ },
+ "groups": {
+  "pivotal_replace": 0.3988439306358382,
+  "invariant": 0.30057803468208094,
+  "remove": 0.15028901734104047,
+  "add": 0.15028901734104047
+ },
+ "sources": {
+  "engine_alt_disjoint": 55,
+  "engine_alt_overlap": 14,
+  "engine_noncrossing": 26,
+  "variant_record": 78
+ },
+ "candidates": {
+  "prose/add": 92,
+  "prose/invariant_replace": 92,
+  "prose/noncrossing_replace": 50,
+  "prose/pivotal_replace": 69,
+  "prose/remove": 92
+ },
+ "drop_reasons": {
+  "no certified flip within radius 3 other than gold.min_flip": 23
+ },
+ "drops": [
+  {
+   "case_id": "medicaid-p001-c00:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p006-c02:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p007-c00:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p008-c01:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p009-c01:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p019-c01:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p021-c01:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p037-c00:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p038-c02:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p039-c01:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p054-c01:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p062-c00:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p064-c01:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p064-c02:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p068-c00:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p085-c00:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p088-c00:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p101-c01:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p104-c02:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p105-c01:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p108-c01:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p114-c00:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  },
+  {
+   "case_id": "medicaid-p114-c02:prose",
+   "reason": "no certified flip within radius 3 other than gold.min_flip"
+  }
+ ]
+}

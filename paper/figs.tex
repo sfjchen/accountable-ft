@@ -1,0 +1,298 @@
+% figs.tex
+% Defines the 3 figures shared by the paper (main.tex) and the poster (poster.tex) as macros, so both draw
+% from 1 copy of every number. Each macro takes the plot width. Numbers come from ../DECISIONS.md and its logs.
+
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{inv}{HTML}{2A78D6}
+\definecolor{real}{HTML}{EB6834}
+\definecolor{ink}{HTML}{0B0B0B}
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{rule}{HTML}{C9C8C2}
+\definecolor{fillA}{HTML}{E9F1FB}
+\definecolor{fillB}{HTML}{FCEDE6}
+\definecolor{fillC}{HTML}{F2F1EE}
+
+% Draws the evaluation pipeline: the model answers a case, and a simulator that never sees the case predicts the
+% model's fresh answer after an edit from the explanation alone. #1 = scale.
+\newcommand{\figpipeline}[1]{%
+\begin{tikzpicture}[scale=#1, transform shape, font=\small\sffamily,
+    box/.style={draw=rule, line width=0.6pt, rounded corners=2pt, align=center, inner sep=4pt, text=ink},
+    arr/.style={-{Stealth[length=5pt]}, line width=0.7pt, draw=ink2},
+    lab/.style={font=\scriptsize\sffamily, text=ink2, align=center}]
+  \node[box, fill=fillC, text width=2.2cm] (in) {policy text\\+ case file};
+  \node[box, fill=fillA, text width=2.3cm, right=0.9cm of in] (m) {fine-tuned model\\(Qwen3.5-9B)};
+  \node[box, fill=fillC, text width=3.0cm, right=0.9cm of m] (ans) {decision + explanation\\(first 3 lines shown)};
+  \node[box, fill=fillB, text width=3.3cm, right=0.9cm of ans] (sim) {frozen simulator\\(never sees the case)};
+  
+  \node[box, fill=fillC, text width=2.2cm, below=1.0cm of in] (ed) {engine-built edit\\to the case};
+  \node[box, fill=fillA, text width=2.3cm, below=1.0cm of m] (m2) {same model,\\edited case};
+  \node[box, fill=fillC, text width=3.0cm, below=1.0cm of ans] (fresh) {fresh\\post-edit decision};
+  \node[box, fill=fillC, text width=3.3cm, right=0.9cm of fresh] (pred) {predicted\\post-edit decision};
+  \draw[arr] (in) -- (m);
+  \draw[arr] (m) -- (ans);
+  \draw[arr] (ans) -- (sim);
+  \draw[arr] (sim) -- (pred);
+  \draw[arr] (ed) -- (m2);
+  \draw[arr] (m2) -- (fresh);
+  \draw[arr] (in) -- (ed);
+  \draw[arr, dashed] (ed.south) -- ++(0,-0.5) -| node[lab, pos=0.25, below] {the simulator sees the edit and the policy} (pred.south);
+  \draw[{Stealth[length=5pt]}-{Stealth[length=5pt]}, line width=0.7pt, draw=ink2] (fresh) -- node[lab, above] {match?} (pred);
+\end{tikzpicture}}
+
+% Draws the scoring loop around 1 real answer (mixed-trained model, seed 0, held-out mortgage case
+% mortgage-p000-c01, runs/mortgage-split-rm-mix-account-e2-s0.jsonl): the model answers, the engine edits 1 fact,
+% the model answers again, and a simulator that never sees the case predicts that 2nd answer. #1 = scale.
+\definecolor{code}{HTML}{161B26}
+\definecolor{codekey}{HTML}{F2A57E}
+\definecolor{codedim}{HTML}{9A9A96}
+\definecolor{term}{HTML}{1E1E1E}
+\definecolor{termbar}{HTML}{3A3A3C}
+\definecolor{termfg}{HTML}{F2F2F2}
+\newcommand{\figscore}[1]{%
+\begin{tikzpicture}[scale=#1, transform shape, font=\small\sffamily,
+    box/.style={draw=rule, line width=0.6pt, rounded corners=2pt, align=center, inner sep=4pt, text=ink},
+    arr/.style={-{Stealth[length=5pt]}, line width=0.7pt, draw=ink2},
+    lab/.style={font=\scriptsize\sffamily, text=ink2, align=left},
+    k/.style={text=codekey}]
+  \node[box, fill=fillC, text width=2.6cm] (in) {\textbf{Case + policy}\\1 applicant's facts, the program's rules};
+  \node[box, fill=fillA, text width=2.9cm, right=0.6cm of in] (m) {\textbf{Qwen3.5-9B, LoRA}\\writes a decision and an explanation};
+  % The model's answer is drawn as a default macOS Terminal window in dark mode: Menlo, white on 1E1E1E, a grey
+  % title bar with the 3 window buttons and no syntax colors.
+  \node[draw=termbar, line width=0.5pt, fill=term, text=termfg, align=left, text width=8.1cm, inner xsep=6pt,
+    inner ysep=5pt, right=0.6cm of m, rounded corners=4pt] (ans) {\font\termfont="Menlo" at 6.1pt \termfont
+    \baselineskip=8.6pt\strut\\[4pt]
+    Decision: deny\\
+    Policy support: gift funds from a relative = \$40,000 (R6);\\
+    \ \ signed gift letter = no (R6)\\
+    Assumptions: none\\
+    Smallest change: signed gift letter -> yes};
+  \begin{scope}
+    \clip[rounded corners=4pt] (ans.south west) rectangle (ans.north east);
+    \fill[termbar] ([yshift=-0.46cm]ans.north west) rectangle (ans.north east);
+  \end{scope}
+  \foreach \i/\c in {0/FF5F57, 1/FEBC2E, 2/28C840}{
+    \definecolor{dot}{HTML}{\c}
+    \fill[dot] ([xshift=0.26cm+\i*0.27cm, yshift=-0.23cm]ans.north west) circle (0.075cm);}
+  \node[text=termfg!70!termbar, inner sep=0pt] at ([yshift=-0.23cm]ans.north)
+    {\font\termfont="Menlo" at 5.6pt \termfont answer.txt -- less -- 80x6};
+  \node[lab, text width=5.6cm, anchor=north west] (cap) at ([yshift=-2pt]ans.south west)
+    {A real model answer on a new mortgage case. The simulator reads lines 1--3 only.};
+  \node[box, fill=fillB, text width=2.6cm] (ed) at ([yshift=-2.7cm]in.center) {\textbf{\mbox{Engine edits} \mbox{1 fact}}\\and knows the right new answer};
+  \node[box, fill=fillA, text width=2.9cm] (m2) at (m |- ed) {\textbf{Same model}\\answers the edited case};
+  \node[box, fill=fillC, text width=5.0cm, anchor=east] (sim) at (ans.east |- ed)
+    {\textbf{Frozen simulator} sees the policy, lines 1--3 and the edit, \emph{never the case}, and predicts the new answer};
+  \draw[arr] (in) -- (m);
+  \draw[arr] (m) -- (ans);
+  \draw[arr] (in) -- (ed);
+  \draw[arr] (ed) -- (m2);
+  \draw[arr] ([xshift=-1.1cm]ans.south east) -- ([xshift=-1.1cm]sim.north east);
+  \draw[{Stealth[length=5pt]}-{Stealth[length=5pt]}, line width=0.7pt, draw=ink2] (m2) --
+    node[lab, above, align=center] {match?} (sim);
+  \draw[arr, dashed] (ed.south) -- ++(0,-0.45) -| node[lab, pos=0.25, below] {the simulator also gets the edit and the policy}
+    (sim.south);
+\end{tikzpicture}}
+
+% Draws the paired simulatability gain (explanation SFT minus decision-only, points, 95% CI) on 2 invented and 4
+% real-rule tests. #1 = plot width, #2 = plot height.
+\newcommand{\figgain}[2]{%
+\begin{tikzpicture}
+\begin{axis}[width=#1, height=#2, font=\small\sffamily,
+    xmin=-14, xmax=16, ymin=0.3, ymax=6.5, y dir=reverse,
+    ytick={1,2,3,4,5,6},
+    yticklabels={{invented, new rule sets}, {invented, new domain}, {mortgage, new rule sets},
+      {IRS, invented-only}, {IRS, real-only}, {IRS, mixed}},
+    yticklabel style={text=ink, align=right},
+    xtick={-10,-5,0,5,10,15}, xticklabels={$-$10, $-$5, 0, 5, 10, 15}, xticklabel style={text=ink2},
+    axis line style={draw=rule}, tick style={draw=rule}, xmajorgrids, grid style={draw=rule!50},
+    axis x line*=bottom, axis y line*=left, clip=false]
+  \draw[draw=ink2, line width=0.6pt] (axis cs:0,0.4) -- (axis cs:0,6.6);
+  \addplot[only marks, mark=*, mark size=2.6pt, draw=inv, fill=inv, line width=1pt,
+      error bars/.cd, x dir=both, x explicit, error bar style={draw=inv, line width=1pt}]
+    coordinates {(9.9,1) += (3.2,0) -= (3.3,0) (9.9,2) += (3.0,0) -= (3.3,0)};
+  \addplot[only marks, mark=square*, mark size=2.4pt, draw=real, fill=real, line width=1pt,
+      error bars/.cd, x dir=both, x explicit, error bar style={draw=real, line width=1pt}]
+    coordinates {(0.8,3) += (4.2,0) -= (4.4,0) (-7.9,4) += (3.5,0) -= (3.3,0) (-4.3,5) += (4.6,0) -= (4.7,0) (-3.1,6) += (5.1,0) -= (5.4,0)};
+  \node[font=\scriptsize\sffamily, text=ink, anchor=south, inner sep=5pt] at (axis cs:9.9,1) {+9.9};
+  \node[font=\scriptsize\sffamily, text=ink, anchor=south, inner sep=5pt] at (axis cs:9.9,2) {+9.9};
+  \node[font=\scriptsize\sffamily, text=ink, anchor=south, inner sep=5pt] at (axis cs:0.8,3) {+0.8};
+  \node[font=\scriptsize\sffamily, text=ink, anchor=south, inner sep=5pt] at (axis cs:-7.9,4) {$-$7.9};
+  \node[font=\scriptsize\sffamily, text=ink, anchor=south, inner sep=5pt] at (axis cs:-4.3,5) {$-$4.3};
+  \node[font=\scriptsize\sffamily, text=ink, anchor=south, inner sep=5pt] at (axis cs:-3.1,6) {$-$3.1};
+\end{axis}
+\end{tikzpicture}}
+
+% Draws joint success (right decision and engine-valid explanation, percent) on the 2 held-out real domains for the
+% 2 arms: mixed (2 invented + 2 real training domains) and real-only (4 real). #1 = plot width, #2 = plot height.
+\newcommand{\figarms}[2]{%
+\begin{tikzpicture}
+\begin{axis}[width=#1, height=#2, font=\small\sffamily,
+    ybar=2pt, bar width=22pt, ymin=0, ymax=27, enlarge x limits=0.5,
+    symbolic x coords={IRS dependents, FMLA leave}, xtick=data, xticklabel style={text=ink},
+    ylabel={joint success (\%)}, ylabel style={text=ink2}, ytick={0,5,10,15,20,25}, yticklabel style={text=ink2},
+    axis line style={draw=rule}, tick style={draw=rule}, ymajorgrids, grid style={draw=rule!50},
+    axis x line*=bottom, axis y line*=left,
+    nodes near coords, nodes near coords style={font=\scriptsize\sffamily, text=ink},
+    legend style={draw=none, fill=none, font=\scriptsize\sffamily, text=ink, at={(0.5,1.02)}, anchor=south,
+      legend columns=2, /tikz/every even column/.append style={column sep=8pt}},
+    legend image code/.code={\draw[##1, draw=none] (0cm,-0.08cm) rectangle (0.22cm,0.14cm);}]
+  \addplot[draw=none, fill=inv] coordinates {(IRS dependents,14.4) (FMLA leave,7.8)};
+  \addplot[draw=none, fill=real] coordinates {(IRS dependents,22.5) (FMLA leave,13.4)};
+  \legend{2 invented + 2 real domains, 4 real domains}
+\end{axis}
+\end{tikzpicture}}
+
+% ---- Poster-only figures. Numbers come from ../DECISIONS.md and the logs it names. ----
+\usetikzlibrary{decorations.pathreplacing}
+
+% Draws the 10 domains as chips in 2 rows (invented, real). A solid chip is trained on in some run, a dashed chip
+% is held out from every training run. #1 = scale.
+\newcommand{\figdomains}[1]{%
+\begin{tikzpicture}[scale=#1, transform shape, font=\small\sffamily,
+    chip/.style={draw=##1, fill=##1!22, line width=0.8pt, rounded corners=0pt, inner sep=4pt, text=ink,
+      minimum height=0.62cm},
+    held/.style={draw=##1, fill=white, dashed, line width=0.9pt, rounded corners=0pt, inner sep=4pt, text=ink,
+      minimum height=0.62cm},
+    rowlab/.style={text=ink, align=left, text width=2.5cm, anchor=west},
+    g2/.style={align=center, minimum height=1.0cm, inner sep=3pt},
+    lab/.style={font=\footnotesize\sffamily, text=ink2}]
+  \node[rowlab] (li) at (0,0) {\textbf{Invented}\\[-1pt]{\footnotesize\color{ink2}made up by us}};
+  \node[chip=inv, anchor=west] (g) at (2.75,0) {grant};
+  \node[chip=inv, right=0.14cm of g] (t) {clinical trial};
+  \node[chip=inv, right=0.14cm of t] (r) {review};
+  \node[held=inv, right=0.14cm of r] (p) {permit};
+  \node[rowlab] (lr) at (0,-1.2) {\textbf{Real}\\[-1pt]{\footnotesize\color{ink2}U.S. programs}};
+  \node[chip=real, g2, anchor=west] (mo) at (2.75,-1.2) {mortgage\\{\footnotesize\color{ink2}home loan}};
+  \node[chip=real, g2, right=0.14cm of mo] (sn) {SNAP\\{\footnotesize\color{ink2}food aid}};
+  \node[chip=real, g2, right=0.14cm of sn] (me) {Medicaid\\{\footnotesize\color{ink2}health cover}};
+  \node[chip=real, g2, right=0.14cm of me] (wi) {WIC\\{\footnotesize\color{ink2}nutrition aid}};
+  \node[held=real, g2, right=0.14cm of wi] (ir) {IRS dependents\\{\footnotesize\color{ink2}tax dependents}};
+  \node[held=real, g2, right=0.14cm of ir] (fm) {FMLA\\{\footnotesize\color{ink2}job leave}};
+  \node[chip=ink2, anchor=west, minimum height=0.4cm, minimum width=0.7cm, inner sep=0pt] (k1) at (2.75,-2.3) {};
+  \node[lab, right=0.12cm of k1] (k1t) {trained on in some run};
+  \node[held=ink2, right=0.6cm of k1t, minimum height=0.4cm, minimum width=0.7cm, inner sep=0pt] (k2) {};
+  \node[lab, right=0.12cm of k2] {never trained on, test only};
+\end{tikzpicture}}
+
+% Draws the 2 training conditions as token strips: the same sequence, with loss on the explanation tokens in
+% explanation training and none in the decision-only control. #1 = scale.
+\newcommand{\figloss}[1]{%
+\begin{tikzpicture}[scale=#1, transform shape, font=\small\sffamily,
+    seg/.style={draw=white, line width=1.2pt, minimum height=0.72cm, inner sep=2pt, text=ink, align=center},
+    rowlab/.style={text=ink, align=left, text width=3.0cm, anchor=west},
+    lab/.style={font=\footnotesize\sffamily, text=ink2}]
+  \node[lab, anchor=south] at (4.95,0.42) {input};
+  \node[lab, anchor=south] at (7.5,0.42) {line 1};
+  \node[lab, anchor=south] at (10.75,0.42) {lines 2--4, the explanation};
+  \node[rowlab] at (0,0) {\textbf{Explanation\\training}};
+  \node[seg, fill=fillC, minimum width=3.3cm, anchor=west] at (3.3,0) {policy + case};
+  \node[seg, fill=inv!45, minimum width=1.8cm, anchor=west] at (6.6,0) {decision};
+  \node[seg, fill=inv!45, minimum width=4.7cm, anchor=west] at (8.4,0) {support, assumptions, change};
+  \node[rowlab] at (0,-0.95) {\textbf{Decision-only\\control}};
+  \node[seg, fill=fillC, minimum width=3.3cm, anchor=west] at (3.3,-0.95) {policy + case};
+  \node[seg, fill=inv!45, minimum width=1.8cm, anchor=west] at (6.6,-0.95) {decision};
+  \node[seg, draw=rule, dashed, line width=0.8pt, fill=white, minimum width=4.6cm, anchor=west, text=ink2]
+    at (8.45,-0.95) {same tokens, loss = 0};
+\end{tikzpicture}}
+
+% Draws simulator accuracy as 3 horizontal bars on a shared 0-1 scale: with the model's own explanation, with
+% another case's and with none. The always-unchanged baseline (not a simulator) is a dashed reference line across
+% the bars, so every bar reads against it. #1 = color, #2-#4 = the 3 accuracies, #5 = the baseline,
+% #6 = the label for the gap between the top 2 bars.
+\newcommand{\figsim}[6]{%
+\begin{tikzpicture}[font=\normalsize\sffamily,
+    lab/.style={font=\small\sffamily, text=ink2},
+    row/.style={text=ink, anchor=east},
+    val/.style={text=ink, anchor=west, font=\normalsize\sffamily\bfseries}]
+  \def\xo{5.1}\def\w{6.3}
+  \foreach \t/\l in {0/0, 0.5/0.5, 1/1.0}{
+    \draw[draw=rule!60, line width=0.5pt] (\xo+\w*\t,0.36) -- (\xo+\w*\t,-1.6);
+    \node[lab, anchor=north] at (\xo+\w*\t,-1.62) {\l};}
+  \node[lab, anchor=north] at (\xo+\w*0.5,-2.08) {simulator accuracy on the model's post-edit answer};
+  \node[row] at (\xo-0.15,0) {model's own explanation};
+  \fill[#1] (\xo,-0.21) rectangle (\xo+\w*#2,0.21);
+  \node[row] at (\xo-0.15,-0.62) {another case's explanation};
+  \fill[#1!55] (\xo,-0.83) rectangle (\xo+\w*#3,-0.41);
+  \node[row] at (\xo-0.15,-1.24) {no explanation};
+  \fill[#1!28] (\xo,-1.45) rectangle (\xo+\w*#4,-1.03);
+  \draw[draw=white, line width=2.6pt] (\xo+\w*#5,0.5) -- (\xo+\w*#5,-1.56);
+  \draw[draw=ink, dashed, line width=1pt] (\xo+\w*#5,0.5) -- (\xo+\w*#5,-1.56);
+  \node[lab, text=ink, anchor=south] at (\xo+\w*#5,0.5) {always-unchanged baseline \textbf{#5}};
+  \node[val, anchor=east, text=white] at (\xo+\w*#2,0) {#2};
+  \node[val, anchor=east] at (\xo+\w*#3,-0.62) {#3};
+  \node[val, anchor=east] at (\xo+\w*#4,-1.24) {#4};
+  \draw[decorate, decoration={brace, amplitude=4pt}, draw=ink2, line width=0.7pt]
+    (\xo+\w+0.75,0.2) -- (\xo+\w+0.75,-0.82);
+  \node[lab, anchor=west, align=left, text=ink] at (\xo+\w+0.95,-0.31) {gap\\\textbf{#6}};
+\end{tikzpicture}}
+
+% Draws the analysis of Experiment 2 on IRS dependents as 2 full-width bars, each a whole split into parts (log
+% eval dependent-errors). Top: of the 1,386 edits that flip the engine's answer, the
+% share where the model changes its answer (263). Bottom: the 2,309 wrong decisions by what the explanation cites,
+% 690 a rule that an exception waives (34 of them also fit the 2nd pattern), 723 only a rule for the other kind of
+% dependent, 896 neither.
+\newcommand{\figwhy}{%
+\begin{tikzpicture}[font=\normalsize\sffamily,
+    hdr/.style={text=ink, anchor=west, font=\normalsize\sffamily\bfseries},
+    segl/.style={font=\normalsize\sffamily\bfseries, text=ink},
+    sub/.style={font=\small\sffamily, text=ink, align=center, anchor=north}]
+  \def\w{12.6}
+  \node[hdr] at (-0.1,0.55) {When an edit should flip the answer (1,386 edits), the model};
+  \fill[real] (0,-0.25) rectangle (\w*0.19,0.25);
+  \fill[fillC] (\w*0.19+0.04,-0.25) rectangle (\w,0.25);
+  \node[segl, text=white] at (\w*0.095,0) {19\%};
+  \node[segl] at (\w*0.595,0) {81\%};
+  \node[sub] at (\w*0.095,-0.3) {changes it};
+  \node[sub] at (\w*0.595,-0.3) {keeps its old answer};
+  \node[hdr] at (-0.1,-1.45) {Its 2,309 wrong decisions, by the rule the explanation cites};
+  \fill[real] (0,-2.25) rectangle (\w*0.30,-1.75);
+  \fill[real!55] (\w*0.30+0.04,-2.25) rectangle (\w*0.61,-1.75);
+  \fill[fillC] (\w*0.61+0.04,-2.25) rectangle (\w,-1.75);
+  \node[segl, text=white] at (\w*0.15,-2.0) {30\%};
+  \node[segl] at (\w*0.455,-2.0) {31\%};
+  \node[segl] at (\w*0.805,-2.0) {39\%};
+  \node[sub] at (\w*0.15,-2.3) {a rule that an\\exception waives};
+  \node[sub] at (\w*0.455,-2.3) {a rule for the other kind of\\dependent (child or relative)};
+  \node[sub] at (\w*0.805,-2.3) {neither pattern};
+\end{tikzpicture}}
+
+% Draws joint success (percent) on the 2 held-out real domains as 2 small panels with shared row labels and a
+% shared 0-100 scale: the untrained model, the mixed arm, the real arm and the solver-in-the-loop ceiling. Dots are
+% the 5 seeds of each arm (eval arms-readout), and the bracket is real minus mixed
+% with its 95% CI over seeds.
+\newcommand{\figladder}{%
+\begin{tikzpicture}[font=\normalsize\sffamily,
+    lab/.style={font=\small\sffamily, text=ink2},
+    row/.style={text=ink, anchor=east},
+    hdr/.style={text=ink, font=\normalsize\sffamily\bfseries},
+    val/.style={text=ink, anchor=west, font=\normalsize\sffamily\bfseries},
+    seed/.style={circle, draw=white, line width=0.4pt, fill=ink, inner sep=0pt, minimum size=3.4pt}]
+  \def\w{3.7}
+  \foreach \xo/\ttl/\a/\b/\c/\d/\dl/\ms/\rs/\mx/\rx in {
+      5.5/IRS dependents/2.4/14.4/22.5/87.7/{+8.1 [3.4, 12.8]}/{14.7,13.3,15.0,15.9,12.9}/{24.2,16.5,26.2,21.1,24.6}/0.17/0.275,
+      10.6/FMLA leave/1.0/7.8/13.4/85.2/{+5.6 [3.1, 8.1]}/{5.6,9.0,9.4,6.1,8.7}/{13.1,16.1,12.4,12.0,13.3}/0.105/0.172}{
+    \foreach \t/\l in {0/0, 0.5/50, 1/100\%}{
+      \draw[draw=rule!60, line width=0.5pt] (\xo+\w*\t,0.35) -- (\xo+\w*\t,-2.2);
+      \node[lab, anchor=north] at (\xo+\w*\t,-2.22) {\l};}
+    \node[hdr, anchor=south, text height=1.6ex, text depth=0.5ex] at (\xo+\w*0.5,0.36) {\ttl};
+    \fill[rule] (\xo,-0.21) rectangle (\xo+\w*\a/100,0.21);
+    \node[val] at (\xo+\w*\a/100,0) {\a};
+    \fill[inv] (\xo,-0.83) rectangle (\xo+\w*\b/100,-0.41);
+    \foreach \v in \ms {\node[seed] at (\xo+\w*\v/100,-0.62) {};}
+    \fill[real] (\xo,-1.45) rectangle (\xo+\w*\c/100,-1.03);
+    \foreach \v in \rs {\node[seed] at (\xo+\w*\v/100,-1.24) {};}
+    \node[val, xshift=1pt] at (\xo+\w*\mx,-0.62) {\b};
+    \node[val, xshift=1pt] at (\xo+\w*\rx,-1.24) {\c};
+    \draw[decorate, decoration={brace, amplitude=3pt}, draw=ink2, line width=0.7pt]
+      (\xo+\w*0.56,-0.45) -- (\xo+\w*0.56,-1.41);
+    \node[lab, text=ink, anchor=west, fill=white, inner sep=1pt] at (\xo+\w*0.56+0.14,-0.93) {\dl};
+    \fill[ink2] (\xo,-2.07) rectangle (\xo+\w*\d/100,-1.65);
+    \node[val] at (\xo+\w*\d/100,-1.86) {\d};}
+  \node[row] at (5.35,0) {base model, untrained};
+  \node[row] at (5.35,-0.62) {trained: 2 invented + 2 real};
+  \node[row] at (5.35,-1.24) {trained: 4 real};
+  \node[row] at (5.35,-1.86) {solver, no fine-tuning};
+\end{tikzpicture}}

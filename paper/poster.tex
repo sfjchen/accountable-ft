@@ -1,0 +1,178 @@
+% poster.tex
+% Lays out the CS 224V poster at 30 x 20 inches, landscape, in 3 columns, per the course poster guidelines.
+% Sections follow the guidelines' sample structure: Problem, Background, Methods, Experiments, Analysis,
+% Conclusions (with the analysis folded in), References. Every figure has a numbered caption, and 1 term names each quantity throughout
+% (explanation, simulatability gain, always-unchanged baseline, joint success).
+% The columns have a fixed height so a long column runs into the bottom margin and never onto a 2nd page.
+% Builds with `tectonic poster.tex` from this folder. Shares its figures and numbers with the paper through figs.tex.
+
+\documentclass{article}
+\usepackage[paperwidth=30in, paperheight=20in, hmargin=0.7in, top=0.5in, bottom=0.4in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\input{figs}
+
+% Stanford cardinal for the title band and section bars, as on our earlier Stanford lab poster.
+\definecolor{band}{HTML}{8C1515}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+% Bullets are set ragged right with no hyphenation, so lines break at words and the left edges align.
+\setlist[itemize]{leftmargin=0.9em, itemsep=0.16em, topsep=0.2em, parsep=0pt, label=\textcolor{ink2}{\textbullet},
+  before=\raggedright}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+
+\newcommand{\body}{\fontsize{21}{25.2}\selectfont}
+\newcommand{\psmall}{\fontsize{17}{21}\selectfont}
+% Starts a poster section with a cardinal bar and a white heading. The space above stretches, so the sections of
+% a column spread to fill its height and the 3 columns end on the same line. \headtop starts a column.
+\newcommand{\headbar}[1]{{\setlength{\fboxsep}{0.09in}\colorbox{band}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+  \raggedright\fontsize{28}{32}\selectfont\bfseries\textcolor{white}{#1}}}}\par\vspace{0.07in}}
+\newcommand{\head}[1]{\par\vspace{0.1in plus 1fill}\headbar{#1}}
+\newcommand{\headtop}[1]{\par\headbar{#1}}
+% Sets a numbered figure caption under a figure.
+\newcommand{\figcap}[2]{\par\vspace{0.04in}{\psmall\raggedright\textcolor{ink2}{\textbf{Fig.~#1.} #2}\par}\vspace{0.03in}}
+% States what an experiment trained on and tested on, under its section bar.
+\newcommand{\setup}[2]{{\psmall\raggedright\textbf{Trained on:} #1\\\textbf{Tested on:} #2\par}\vspace{0.04in}}
+\newcommand{\hi}[1]{\textbf{\textcolor{real}{#1}}}
+\newcommand{\hb}[1]{\textbf{\textcolor{inv}{#1}}}
+
+% Column height. The columns run to the bottom margin.
+\newlength{\colht}\setlength{\colht}{15.6in}
+\begin{document}
+\body
+
+% Title band: the title on 1 centered line, then authors, mentor and course on a 2nd line.
+\colorbox{band}{\parbox{\dimexpr\linewidth-2\fboxsep}{\centering\color{white}\vspace{0.14in}%
+  {\fontsize{56}{64}\selectfont\bfseries Can Fine-Tuning Make a Model's Stated Reasons Predict What It Does?}\\[0.14in]
+  {\fontsize{28}{34}\selectfont \textbf{Jonathan Chen, Eitan Green}\qquad Mentor: Cyrus Zhou\qquad
+    CS 224V, Fall 2026, Stanford University}\vspace{0.12in}}}
+
+\vspace{0.12in}
+% Summary strip: 1 plain statement per experiment, in the order of the columns below.
+\newcommand{\card}[2]{\parbox[t]{0.318\linewidth}{\raggedright
+  {\fontsize{24}{29}\selectfont\bfseries #1}\\[0.06in]{\fontsize{20.5}{25.5}\selectfont #2}}}
+\colorbox{fillC}{\parbox{\dimexpr\linewidth-2\fboxsep}{\vspace{0.12in}%
+  \card{1. Invented rules}{Explanation training makes the model's next answer \textbf{9.9 points} easier to
+    predict, so its stated reason tells a reviewer more.}\hfill
+  \card{2. Real rules}{On real rules the model never trained on, the gain disappears. Results on invented rules do
+    not certify a deployed system.}\hfill
+  \card{3. Real or invented training data}{Training on real rules adds \textbf{6.9 points} of right, correctly
+    explained answers, to only 13--23\%. Keep a solver or a check.}\vspace{0.12in}}}
+
+\vspace{0.05in}
+\begin{minipage}[t][\colht][s]{0.318\linewidth}
+\headtop{Problem}
+\begin{itemize}
+\item Agents screen loans and benefits. Audits need their real reasons.
+\item \textbf{Question:} with no solver in the loop, can fine-tuning make a model's stated reasons predict what it
+  does when the facts change?
+\end{itemize}
+
+\head{Background}
+% Fig. 1 and 2 are plain tables, which also paste into Google Slides as editable tables.
+{\psmall\renewcommand{\arraystretch}{1.15}%
+\begin{tabular}{@{}>{\raggedright}p{0.2\linewidth}>{\raggedright}p{0.44\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
+\toprule
+ & \textbf{Trained on} & \textbf{Never trained on} \\ \midrule
+\textbf{\textcolor{inv}{Invented}} by us & grant, clinical trial, review & permit \\
+\textbf{\textcolor{real}{Real}} U.S. programs & mortgage, SNAP (food aid), Medicaid, WIC (nutrition aid) &
+  IRS dependents, FMLA (job leave) \\ \bottomrule
+\end{tabular}\par}\vspace{0.05in}
+\figcap{1}{10 eligibility domains, 1 rule format. In trained domains we also keep whole rule sets out of training,
+so every test policy is new to the model.}
+\begin{itemize}
+\item \textbf{Prior work} (Zhou et al. 2026, Hase and Potts 2026) trained models on explanations. To our knowledge, none compared invented with real training rules at matched size.
+\item A \textbf{rule engine} gives each case's exact decision, the fewest facts that force it, and edits with
+  known outcomes. Invented rules cannot be memorized from pretraining.
+\item The model writes a decision and an \textbf{explanation}, its stated reasons. \emph{Valid} = the engine
+  certifies the cited facts as sufficient and minimal.
+\end{itemize}
+
+\head{Methods}
+{\psmall\renewcommand{\arraystretch}{1.15}%
+\begin{tabular}{@{}>{\raggedright}p{0.27\linewidth}p{0.17\linewidth}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
+\toprule
+ & \textbf{Input} & \textbf{Line 1} & \textbf{Lines 2--4} \\
+ & policy + case & decision & explanation \\ \midrule
+\textbf{Explanation training} & shown & \textbf{\textcolor{inv}{trained on}} & \textbf{\textcolor{inv}{trained on}} \\
+\textbf{Decision-only control} & shown & \textbf{\textcolor{inv}{trained on}} & shown, no loss \\ \bottomrule
+\end{tabular}\par}\vspace{0.05in}
+\figcap{2}{2 ways to fine-tune Qwen3.5-9B (LoRA) on the same rows and the same tokens.}
+\vspace{0.1in}
+{\centering\resizebox{\linewidth}{!}{\figscore{1}}\par}
+\figcap{3}{Scoring, no LLM judge. The simulator is a 2nd model (Gemini).}
+\begin{itemize}
+\item \textbf{Simulatability gain} (Chen et al. 2023) = the simulator's accuracy with the model's own explanation minus with another case's.
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t][\colht][s]{0.318\linewidth}
+\headtop{Experiment 1. Invented rules}
+\setup{grant, clinical trial, review (all invented).}{new rule sets in those domains, and permit.}
+{\centering\resizebox{\linewidth}{!}{\figsim{inv}{0.68}{0.57}{0.39}{0.41}{+11.5 pts}}\par}
+\figcap{4}{New rule sets in the invented training domains. The gap between the top 2 bars is the simulatability
+gain. The control's gap is 1.6, so explanation training adds \textbf{+9.9} [6.6, 13.1].}
+\begin{itemize}
+\item The same \hb{+9.9} [6.6, 12.9] on permit, a domain never trained on.
+\item The gain depends on the cited reason. Citing true but non-deciding facts costs \hb{7.9 points}.
+\item Valid explanations 77\% vs 0\%, accuracy equal (97.6\% vs 97.2\%).
+\end{itemize}
+
+\head{Experiment 2. Real rules never trained on}
+\setup{3 sets of 3,600 cases: 2 invented domains, 2 real (mortgage, SNAP), or all 4.}{IRS dependents.}
+{\centering\resizebox{0.82\linewidth}{!}{\figgain{7.2cm}{4.5cm}}\par}
+\figcap{5}{Simulatability gain added by explanation training, in points of simulator accuracy, 95\% CI. Blue =
+invented-rule tests, orange = real-rule tests. IRS rows: 3 training sets in the test we planned before the runs, which failed.}
+\vspace{0.1in}
+{\centering\resizebox{\linewidth}{!}{\figsim{real}{0.70}{0.73}{0.51}{0.79}{$-$3 pts}}\par}
+\figcap{6}{Same bars as Fig.~4, on IRS dependents, never trained on. The model's own explanation does not beat
+another case's, and the baseline beats the simulator.}
+\begin{itemize}
+\item Accuracy still carries over: 58\% untrained to 71\% on IRS. With Claude Opus as the simulator, gains are also about 0.
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t][\colht][s]{0.318\linewidth}
+\headtop{Experiment 3. Real or invented training data}
+\setup{2 invented + 2 real vs 4 real (Medicaid, WIC, mortgage, SNAP), 5 runs each.}{IRS dependents, FMLA leave.}
+{\centering\resizebox{\linewidth}{!}{\figladder}\par}
+\figcap{7}{Joint success (\%) = right decision and valid explanation, on real rules no model trained on. Dots =
+5 training runs. Solver = Gemini reads the facts, our rule engine decides.}
+\begin{itemize}
+\item 4 real domains beat 2 + 2 by \hi{+6.9 points} [5.1, 8.6], in a test planned before the runs. Caveat: 16\% more tokens, familiar names.
+\item Adding invented rows: no gain on unseen real rules, $-$1.2 [$-$4.5, 2.1]. On mortgage with little real
+  data: +6.6 [4.4, 8.7] at 2.9x the steps.
+\item Real training also fixes missed flips. After a right 1st answer, an edit that should flip it gets a right
+  2nd answer on 47\% vs 28\% (IRS) and 64\% vs 45\% (FMLA).
+\end{itemize}
+
+\head{Conclusions}
+\begin{itemize}
+\item Stated reasons became predictive only on rules the model knew.
+\item On new real rules accuracy carries over but the gain does not:
+\end{itemize}
+\vspace{0.04in}
+{\centering\resizebox{0.94\linewidth}{!}{\figwhy}\par}
+\figcap{8}{IRS dependents, 9 runs. With so few flips, always-unchanged wins in Fig.~6.}
+\vspace{0.06in}
+\colorbox{fillB}{\parbox{\dimexpr\linewidth-2\fboxsep}{\psmall\raggedright\vspace{0.05in}
+\textbf{Example, IRS rule R2.} Must be a U.S. citizen or resident, \emph{unless} a U.S. citizen taxpayer legally
+adopted the person and they lived together all year.\\[0.05in]
+\textbf{Model:} deny, citing \texttt{citizen or resident=no (R2)}. Correct.\\[0.05in]
+\textbf{Edit:} adopted \texttt{->} yes, lived together 12 months. \textbf{Engine and simulator:} approve.\\[0.05in]
+\textbf{Model on the edited case:} deny, same reason.\vspace{0.05in}}}
+\begin{itemize}
+\item An explanation can predict the model and be wrong. On wrong decisions it adds +6 to +12 points and is
+  valid 2--5\% of the time.
+\item To deploy: test and train on the real rules, and keep a solver or a check.
+\item \textbf{Limits:} 1 base model, simplified U.S. rules, 2 unseen real domains.
+\item \textbf{Next:} a length-matched real training set with program names removed.
+\end{itemize}
+\end{minipage}
+
+\end{document}

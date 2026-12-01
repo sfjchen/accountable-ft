@@ -1,0 +1,39 @@
+{
+ "model": "rm-ts-account-e2-s1",
+ "backend": "openai",
+ "vertex": null,
+ "mode": "answer",
+ "no_account": false,
+ "shuffle_accounts": false,
+ "shuf_missing": null,
+ "wrong_missing": null,
+ "cases": 0,
+ "cache_tag": "rm-ts-account-e2-s1-8a58bca53266",
+ "sample_seed": 0,
+ "decoding": {
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "top_k": 0,
+  "max_tokens": 16384,
+  "seed": 0,
+  "thinking": false
+ },
+ "n": 1,
+ "rows": 1944,
+ "cached": 0,
+ "errors": 0,
+ "fresh_calls": 1944,
+ "wall_s": 485.37,
+ "in_tokens": 2069348,
+ "out_tokens": 159352,
+ "think_tokens": 0,
+ "finish": {
+  "stop": 1944
+ },
+ "model_versions": [
+  "rm-ts-account-e2-s1"
+ ],
+ "mean_latency_s": 7.904,
+ "cost_usd_fresh": null,
+ "cost_usd_if_uncached": null
+}

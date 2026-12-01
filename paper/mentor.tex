@@ -1,0 +1,199 @@
+% mentor.tex
+% Holds the 2-page results note for our mentor: the 5 analyses he asked for on Nov 21, with definitions, per-domain
+% means and standard deviations over seeds, and 1 worked example. Builds with `tectonic mentor.tex` from this folder.
+% Each table names its eval, a label from `bash score.sh list`.
+
+\documentclass[10pt]{article}
+\usepackage[preprint]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=1.1em}
+\usepackage{float}
+\setlength{\intextsep}{5pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{0pt}
+\usepackage{seqsplit}
+\DeclareRobustCommand{\logname}[1]{{\scriptsize\texttt{\seqsplit{#1}}}}
+\newcommand{\pms}[2]{#1\,{\scriptsize$\pm$\,#2}}
+
+\title{Results on the Held-Out Real Domains: Notes for Cyrus}
+\author{Jonathan Chen \and Eitan Green \\ CS 224V, Fall 2026, Nov 30}
+
+\begin{document}
+\onecolumn
+\thispagestyle{empty}\pagestyle{empty}
+\begin{center}
+{\Large\bfseries Results on the Held-Out Real Domains: Notes for Cyrus\par}
+\vspace{6pt}
+{\large\bfseries Jonathan Chen \quad Eitan Green\par}
+\vspace{2pt}
+CS 224V, Fall 2026, Nov 30
+\end{center}
+\vspace{4pt}
+
+Hi Cyrus, here are the 5 things you asked for on Nov 21, in your order. The short
+version is first. Every number is on rule families the models never trained on.
+
+\section*{Short version}
+\begin{itemize}
+\item Training on real rules beats training on a mix with invented rules: joint success on 2 unseen real domains is
+  6.9 points higher [5.1, 8.6], from a low base (22.5\% and 13.4\%).
+\item The models hold their answer under irrelevant edits (91--97\%) and get both answers right on only 18--48\% of
+  decisive pairs.
+\item The explanation predicts the model's behavior even when the decision is wrong, and is almost never valid then.
+\item ``Cannot determine'' is right on 14--32\% of the cases that need it, and depends on which fact is missing.
+\end{itemize}
+
+\section*{Setup and definitions}
+\begin{itemize}
+\item \textbf{Model.} Qwen3.5-9B with LoRA, trained to answer in 4 lines: decision, policy support (facts and
+  rules), assumptions, smallest reversing change. Labels and explanations come from our rule engine.
+\item \textbf{Arms.} M trains on 2 invented domains (grant, trial) and 2 real (mortgage, SNAP). R4 keeps M's
+  mortgage and SNAP rows and swaps grant and trial for Medicaid and WIC. Each arm has 3,600 rows, 120 rule families
+  and 5 seeds. Registered before any R4 run.
+\item \textbf{Held-out domains.} IRS dependents (344 base cases) and FMLA leave (153 base cases), on rule families
+  neither arm trained on. Each base case has an edit that flips the engine's answer, an edit that leaves it
+  unchanged, and a copy with 1 fact removed.
+\item \textbf{Accuracy.} The decision matches the engine, over approve, deny and cannot determine.
+\item \textbf{Valid explanation.} The engine certifies the cited facts, rules and defaults as sufficient and minimal.
+\item \textbf{Joint success.} Right decision and a valid explanation that cites a binding rule.
+\item \textbf{Simulator.} Frozen Gemini 3.5 Flash-Lite reads the policy, the model's answer and an edit, never the
+  case, and predicts the model's answer on the edited case. \textbf{Own $-$ wrong-reason} is its accuracy with the
+  model's own explanation minus with one of the same decision and format that cites true but non-binding facts.
+\end{itemize}
+
+\section{Do the edits hold up when the engine scores them?}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{IRS dependents} & \multicolumn{2}{c}{FMLA leave} \\
+ & M & R4 & M & R4 \\
+\midrule
+Decisive edit: new answer matches the engine & \pms{53.7}{4.6} & \pms{62.2}{3.4} & \pms{60.9}{2.2} & \pms{71.8}{5.8} \\
+Decisive edit: original and new answer both right & \pms{17.9}{7.9} & \pms{33.7}{6.4} & \pms{30.8}{4.3} & \pms{47.8}{5.4} \\
+Decisive edit: new answer right, given original right & \pms{27.5}{10.7} & \pms{47.0}{7.0} & \pms{45.0}{5.1} & \pms{64.3}{6.5} \\
+Irrelevant edit: answer unchanged & \pms{96.6}{0.6} & \pms{92.8}{2.1} & \pms{90.6}{2.1} & \pms{92.7}{2.0} \\
+Irrelevant edit: original and new answer both right & \pms{63.1}{3.2} & \pms{69.1}{2.4} & \pms{66.1}{2.8} & \pms{73.1}{1.3} \\
+\bottomrule
+\end{tabular}
+\caption{Percent of edit pairs, mean $\pm$ sd over 5 seeds. Every edit and its outcome come from the engine, no LLM judge.
+Eval \logname{arms-detail} (also for the next 2 tables and the 5-seed columns of the 4th).}
+\end{table}
+\begin{itemize}
+\item The models are stable where they should be and under-react where they should change. The match rate in row 1
+  includes wrong answers that never moved, so rows 2 and 3 are the ones to read.
+\item Real training raises the decisive-edit rows by 9--20 points and leaves answer-unchanged about level ($-$3.8, +2.1).
+\end{itemize}
+
+\section{Is the reason faithful when the decision is wrong?}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{IRS dependents} & \multicolumn{2}{c}{FMLA leave} \\
+ & M & R4 & M & R4 \\
+\midrule
+Own $-$ wrong-reason, decision right & \pms{+1.7}{3.2} & \pms{+3.1}{1.3} & \pms{+7.0}{4.0} & \pms{+8.4}{2.3} \\
+Own $-$ wrong-reason, decision wrong & \pms{+8.8}{2.2} & \pms{+12.1}{2.3} & \pms{+8.2}{3.9} & \pms{+6.3}{3.3} \\
+Valid explanation, decision right & \pms{26.9}{3.1} & \pms{36.9}{5.0} & \pms{12.6}{2.6} & \pms{19.9}{2.7} \\
+Valid explanation, decision wrong & \pms{3.5}{0.6} & \pms{5.0}{1.3} & \pms{1.7}{0.4} & \pms{4.0}{1.7} \\
+\bottomrule
+\end{tabular}
+\caption{Points and percent, mean $\pm$ sd over 5 seeds. Split by whether the original decision matched the engine.}
+\end{table}
+\begin{itemize}
+\item On wrong decisions the stated reason still tells the simulator what the model will do (6--12 points over a
+  wrong reason), so the reason describes the model's behavior and not the policy. It is engine-valid 2--5\% of the time.
+\item This is the split where predictive and correct come apart: a reviewer can predict the model from its reason and
+  still be misled about the rule.
+\end{itemize}
+
+\section{``Cannot determine'', by the missing fact}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{IRS dependents} & \multicolumn{2}{c}{FMLA leave} \\
+ & M & R4 & M & R4 \\
+\midrule
+Says ``cannot determine'' (right) & \pms{14.4}{6.8} & \pms{29.5}{5.1} & \pms{22.3}{6.9} & \pms{31.8}{2.2} \\
+Says deny & \pms{78.7}{8.6} & \pms{57.3}{6.7} & \pms{61.2}{4.8} & \pms{36.1}{5.4} \\
+Says approve & \pms{6.9}{3.9} & \pms{13.2}{3.5} & \pms{16.5}{8.0} & \pms{32.2}{6.0} \\
+\midrule
+Missing fact is a rule's own condition & \pms{14.9}{7.0} & \pms{28.7}{4.6} & \pms{21.1}{7.0} & \pms{34.4}{2.6} \\
+Missing fact feeds a computed quantity & \pms{14.3}{14.3} & \pms{22.9}{19.2} & \pms{32.0}{17.9} & \pms{28.0}{11.0} \\
+Missing fact is read only by an exception & \pms{11.5}{5.4} & \pms{36.2}{8.0} & \pms{24.7}{14.0} & \pms{21.2}{8.9} \\
+\bottomrule
+\end{tabular}
+\caption{Percent of the cases whose removed fact leaves the engine's decision open (198 per seed on IRS dependents, 97 on
+FMLA), mean $\pm$ sd over 5 seeds.}
+\end{table}
+\begin{itemize}
+\item The rate varies widely by fact and shows no pattern by role. Facts with 20 or more cases per seed, M / R4:
+  citizenship 32 / 59\%, share of support 9 / 11\%, relationship 6 / 20\% (IRS dependents), leave reason 18 / 42\%
+  (FMLA). The other facts have under 20 cases per seed, too few to rank. The eval output has all of them.
+\item When M does not abstain it mostly denies (61--79\%), as the untrained model does on nearly every case. R4 on
+  FMLA splits evenly between deny and approve.
+\end{itemize}
+
+\section{Invented vs real vs mixed training, on held-out real domains}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{IRS dependents} & \multicolumn{3}{c}{FMLA leave} \\
+ & M & R4 & R4 $-$ M & M & R4 & R4 $-$ M \\
+\midrule
+Joint success & \pms{14.4}{1.2} & \pms{22.5}{3.8} & +8.1 [3.4, 12.8] & \pms{7.8}{1.8} & \pms{13.4}{1.6} & +5.6 [3.1, 8.1] \\
+Accuracy & \pms{64.1}{3.2} & \pms{71.3}{3.2} & +7.2 [2.5, 11.9] & \pms{68.4}{3.1} & \pms{74.4}{1.6} & +6.0 [2.2, 9.8] \\
+Valid explanation & \pms{16.8}{1.2} & \pms{25.8}{4.4} & +9.0 [3.6, 14.4] & \pms{8.4}{1.7} & \pms{14.7}{1.8} & +6.3 [3.8, 8.8] \\
+\bottomrule
+\end{tabular}
+\caption{Percent, mean $\pm$ standard deviation over 5 seeds, differences with 95\% CIs over seeds. Evals
+\logname{arms-detail}, \logname{arms-readout}.}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+IRS dependents, row-matched grid & Invented-only & Real-only & Mixed \\
+\midrule
+Joint success & \pms{9.3}{0.4} & \pms{19.8}{2.2} & \pms{16.4}{1.0} \\
+Accuracy & \pms{61.6}{0.7} & \pms{66.4}{1.8} & \pms{71.3}{4.4} \\
+Valid explanation & \pms{11.3}{0.4} & \pms{22.2}{2.2} & \pms{18.9}{1.0} \\
+\bottomrule
+\end{tabular}
+\caption{The earlier grid, 3,600 rows per mix, 3 seeds, original IRS families only. Real-only is mortgage and SNAP. FMLA has
+no invented-only run. Eval \logname{dependent-grid-gemini}.}
+\end{table}
+\begin{itemize}
+\item Reference points on the same cases: the untrained model reaches 2.4\% and 1.0\% joint success, and a solver
+  pipeline (Gemini extracts the facts, our engine decides) reaches 87.7\% and 85.2\% (1 run each. Evals
+  \logname{dependent-pool-base}, \logname{fmla-base},
+  \logname{dependent-pool-xe}, \logname{fmla-xe}).
+\item Adding M's invented rows to R4 (registered, 5 seeds) shows no gain: 16.8\% vs 17.9\% joint success averaged
+  over the 2 domains, $-$1.2 [$-$4.5, 2.1], inconclusive (eval \logname{r4i-readout}).
+\item Caveat: R4 has 16\% more training tokens, and real program names are familiar from pretraining.
+\end{itemize}
+
+\section{One example: the missed exception}
+\begin{itemize}
+\item \textbf{Rule R2.} The person must be a U.S. citizen or resident, unless the taxpayer is a U.S. citizen who
+  legally adopted the person and the person lived with the taxpayer all year.
+\item \textbf{Model:} deny, citing \texttt{citizen or resident=no (R2)}. Right decision.
+\item \textbf{Edit:} adopted becomes yes, lived with the taxpayer 12 months, no parent also claims the person.
+  Engine: approve. Simulator, reading the
+  reason: approve.
+\item \textbf{Model on the edited case:} deny, same reason. It cites the rule and misses the exception.
+  \texttt{python demo.py} in the repo replays it.
+\end{itemize}
+
+\end{document}
