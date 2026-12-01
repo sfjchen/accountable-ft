@@ -312,8 +312,8 @@ column(2, [
     ("setup", ["**Trained on:** 2 invented + 2 real vs 4 real (Medicaid, WIC, mortgage, SNAP), 5 runs each.",
                "**Tested on:** IRS dependents, FMLA leave."]),
     ("img", ("ladder", 0.88)),
-    ("cap", "**Fig. 7.** Right answer with a correct explanation (%). Dots = 5 runs. Solver = Gemini reads the facts,"
-            " our rule engine decides."),
+    ("cap", "**Fig. 7.** Right answer with a correct explanation (%). Dots = 5 runs. A solver (Gemini reads the"
+            " facts, our rule engine decides) reaches 87.7 and 85.2, so the cases can be solved."),
     ("bul", ["4 real beat 2 invented + 2 real by [o]+6.9 points[/o] [5.1, 8.6], in a test planned in advance. The"
              " real set has 16% more text.",
              "Adding the invented cases back on top: no gain, -1.2 [-4.5, 2.1]. On mortgage only they helped, +6.6"
