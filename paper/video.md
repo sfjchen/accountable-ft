@@ -1,4 +1,4 @@
-# 1-minute video script
+# 1-minute video script (also our demo)
 
 Jonathan Chen and Eitan Green, CS 224V fall 2026. About 171 spoken words, 60 seconds at a brisk pace. The wording follows the poster. Every number is from the paper
 (`main.tex`) and poster (`poster.tex`), which name the logs.
@@ -17,21 +17,3 @@ Jonathan Chen and Eitan Green, CS 224V fall 2026. About 171 spoken words, 60 sec
 - Record the 2 of us presenting the poster, or screen-record `poster.pdf` zoomed to each section. No terminal shot.
 - 1 speaker per half keeps the cuts simple: Jonathan 0:00-0:30, Eitan 0:30-1:00.
 - The link goes in the staff sheet "CS224V Final Project Presentations", our row.
-
-## Demo video (optional, not part of the 1-minute video)
-
-`demo.mp4` (64 seconds, also `demo.gif`) records `python demo.py --step`, the replay of 1 committed IRS dependents case
-with no model call. `vhs paper/demo.tape` from the repo root re-records it. It has no sound. Narration to read over it:
-
-| Time | On screen | Voice |
-|---|---|---|
-| 0:00-0:07 | Title and what the replay does | This replays 1 real case from our runs. Nothing is generated live. |
-| 0:07-0:15 | [1] Policy, 8 IRS rules | The policy is IRS dependent rules. Rule 2 needs citizenship, unless the taxpayer adopted the person and they lived together all year. |
-| 0:15-0:22 | [2] Case file | The model reads this case file. The simulator never sees it. |
-| 0:22-0:29 | [3] Model answer | The fine-tuned model denies and cites rule 2: not a citizen or resident. |
-| 0:29-0:35 | [4] Rule engine check | Our engine checks it with no LLM judge. The decision is right, the explanation is not valid. |
-| 0:35-0:42 | [5] Edit | The engine edits the case so the exception applies. The right answer is now approve. |
-| 0:42-0:48 | [6] Simulator | A simulator that saw only the answer and the edit predicts approve. |
-| 0:48-0:54 | [7] Model on the edited case | The model still denies, with the same reason. |
-| 0:54-1:04 | [8] Result | The reason did not predict the model, and the model missed the exception. This is the failure we measure on real rules. |
-

@@ -110,14 +110,18 @@ def text(x, y, w, h, paras, size, color=INK, align=PP_ALIGN.LEFT, bullet=False, 
     return s
 
 
-def arrow(x1, y1, x2, y2, both=False):
+def arrow(x1, y1, x2, y2, both=False, head=True, dash=False):
     """
-    Draws a straight grey arrow between 2 points, with a 2nd head when both is set.
+    Draws a straight grey arrow between 2 points, with a 2nd head when both is set, no head when head is unset and
+    a dashed line when dash is set.
     """
     c = sl.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
     c.line.color.rgb, c.line.width = rgb(INK2), Pt(1.5)
     ln = c.line._get_or_add_ln()
-    ln.append(ln.makeelement(qn("a:tailEnd"), {"type": "triangle"}))
+    if dash:
+        ln.append(ln.makeelement(qn("a:prstDash"), {"val": "dash"}))
+    if head:
+        ln.append(ln.makeelement(qn("a:tailEnd"), {"type": "triangle"}))
     if both:
         ln.append(ln.makeelement(qn("a:headEnd"), {"type": "triangle"}))
 
@@ -165,10 +169,11 @@ def score(x, y):
     text(x + 5.0, y + 0.38, 4.05, 1.2, ["Decision: deny", "Policy support: gift funds from a relative =",
                                         "  $40,000 (R6); signed gift letter = no (R6)", "Assumptions: none",
                                         "Smallest change: signed gift letter -> yes"], 10.5, "F2F2F2", font=MONO, gap=1)
-    text(x + 4.9, y + 1.62, 3.4, 0.3, ["A real model answer. The simulator reads lines 1-3."], 10, INK2, gap=0)
+    text(x + 4.9, y + 1.62, 3.4, 0.3, ["A real model answer on a new mortgage case. The simulator reads lines 1–3 only."], 10, INK2,
+         gap=0)
     node(0, 1.95, 1.95, 1.2, PEACH, ["**Engine edits 1 fact**", "and knows the right new answer"])
     node(2.4, 2.02, 2.05, 1.05, BLUE, ["**Same model**", "answers the edited case"])
-    node(5.6, 1.95, 3.5, 1.2, GREY, ["**Frozen simulator** sees the policy, lines 1-3 and the edit, [i]never the case[/i],"
+    node(5.6, 1.95, 3.5, 1.2, GREY, ["**Frozen simulator** sees the policy, lines 1–3 and the edit, [i]never the case[/i],"
                                     " and predicts the new answer"])
     arrow(x + 1.95, y + 0.78, x + 2.4, y + 0.78)
     arrow(x + 4.45, y + 0.78, x + 4.9, y + 0.78)
@@ -177,7 +182,12 @@ def score(x, y):
     arrow(x + 8.5, y + 1.6, x + 8.5, y + 1.95)
     arrow(x + 4.45, y + 2.55, x + 5.6, y + 2.55, both=True)
     text(x + 4.45, y + 2.22, 1.15, 0.3, ["match?"], 12, INK2, align=PP_ALIGN.CENTER)
-    return 3.2
+    arrow(x + 0.97, y + 3.15, x + 0.97, y + 3.24, head=False, dash=True)
+    arrow(x + 0.97, y + 3.24, x + 7.35, y + 3.24, head=False, dash=True)
+    arrow(x + 7.35, y + 3.24, x + 7.35, y + 3.15, dash=True)
+    text(x + 1.5, y + 3.25, 5.3, 0.2, ["the simulator also gets the edit and the policy"], 10, INK2,
+         align=PP_ALIGN.CENTER, gap=0)
+    return 3.45
 
 
 def column(k, blocks):
@@ -203,7 +213,7 @@ def column(k, blocks):
         if kind == "tab":
             return p[2] * len(p[1]) + 0.08
         if kind == "score":
-            return 3.3
+            return 3.52
         if kind == "ex":
             return sum(lines(t, SMALL, COLW - 0.2) * lh(SMALL) + 0.04 for t in p) + 0.25
 
@@ -251,7 +261,7 @@ cards = [("1. Invented rules", "Training the model to explain its answers makes 
          ("2. Real rules the model never saw", "The model gets more answers right (58% to 71%), but its explanations"
           " stop predicting what it does."),
          ("3. Real or invented training data", "Training on 4 real domains instead of 2 invented + 2 real gives"
-          " **6.9 points** more right answers with correct explanations. The best model still gets only 13-23%.")]
+          " **6.9 points** more right answers with correct explanations. The best model still gets only 13–23%.")]
 for k, (h, t) in enumerate(cards):
     text(X0 + 0.1 + k * (COLW + GAP), 2.3, COLW - 0.1, 1.4, ["**" + h + "**", t], 20)
 column(0, [
@@ -273,7 +283,7 @@ column(0, [
              "**Prior work** (Zhou et al. 2026, Hase and Potts 2026) trained models on explanations. To our"
              " knowledge, none compared invented with real training rules at matched size."]),
     ("head", "Methods"),
-    ("tab", ([2.9, 1.9, 2.0, 2.3], [["", "Input", "Line 1", "Lines 2-4"],
+    ("tab", ([2.9, 1.9, 2.0, 2.3], [["", "Input", "Line 1", "Lines 2–4"],
                                     ["", "policy + case", "decision", "explanation"],
                                     ["**Explanation training**", "shown", "[b]trained on[/b]", "[b]trained on[/b]"],
                                     ["**Decision-only control**", "shown", "[b]trained on[/b]", "shown, no loss"]],
@@ -316,7 +326,7 @@ column(2, [
             " facts, our rule engine decides) reaches 87.7 and 85.2, so the cases can be solved."),
     ("bul", ["4 real beat 2 invented + 2 real by [o]+6.9 points[/o] [5.1, 8.6], in a test planned in advance. The"
              " real set has 16% more text.",
-             "Adding the invented cases back on top: no gain, -1.2 [-4.5, 2.1]. On mortgage only they helped, +6.6"
+             "Adding the invented cases back on top: no gain, −1.2 [−4.5, 2.1]. On mortgage only they helped, +6.6"
              " [4.4, 8.7]."]),
     ("head", "Analysis. Learned one domain at a time"),
     ("img", ("faith", 0.58)),
