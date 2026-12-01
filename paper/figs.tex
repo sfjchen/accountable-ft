@@ -296,3 +296,24 @@
   \node[row] at (5.35,-1.24) {trained: 4 real};
   \node[row] at (5.35,-1.86) {solver, no fine-tuning};
 \end{tikzpicture}}
+
+% Draws engine-scored faithfulness on edits that touch a cited fact (faith.py, engine_faithful[cited]) for the 2
+% 2-domain mixes on 3 real tests. A dark bar marks a mix that trained on the test's domain.
+\newcommand{\figfaith}{%
+\begin{tikzpicture}[font=\normalsize\sffamily,
+    row/.style={text=ink, anchor=east, font=\small\sffamily},
+    hdr/.style={text=ink, anchor=west, font=\small\sffamily\bfseries},
+    val/.style={text=ink, anchor=west, font=\small\sffamily\bfseries}]
+  \def\xo{4.6}\def\w{6.2}
+  \foreach \y/\ttl/\a/\ca/\b/\cb in {
+      0/mortgage/0.94/band/0.72/rule,
+      -1.75/SNAP/0.45/rule/0.85/band,
+      -3.5/{IRS dependents (neither trained on it)}/0.22/rule/0.44/rule}{
+    \node[hdr] at (1.3,\y) {\ttl};
+    \node[row] at (\xo-0.15,\y-0.52) {grant + mortgage};
+    \fill[\ca] (\xo,\y-0.68) rectangle (\xo+\w*\a,\y-0.36);
+    \node[val] at (\xo+\w*\a,\y-0.52) {\a};
+    \node[row] at (\xo-0.15,\y-1.02) {trial + SNAP};
+    \fill[\cb] (\xo,\y-1.18) rectangle (\xo+\w*\b,\y-0.86);
+    \node[val] at (\xo+\w*\b,\y-1.02) {\b};}
+\end{tikzpicture}}
