@@ -57,7 +57,9 @@ not track the system's behavior is worse than none, because it earns trust the s
 Formal methods give one route to accountable decisions. VERDICT \citep{zhou2026verdict} translates documents into SMT
 formulae and lets a theorem prover decide, so the rationale is faithful by construction. That route needs a
 formalization of every policy. We ask what a plain fine-tuned language model can offer when no solver sits in the
-loop. Can fine-tuning make a model's stated reasons predict what it does when the facts change?
+loop. Does training on invented, real or mixed rules make a model's explanations hold up on real rules it has not
+seen? We separate 2 properties. \emph{Accuracy}: is the decision right? \emph{Faithfulness}: does the answer change
+when, and only when, the model's own explanation says it should?
 
 We make the question testable with 3 choices.
 
@@ -102,47 +104,27 @@ accuracy with the model's own explanation minus its accuracy with another case's
 \section{Related Work}
 
 \textbf{Simulatability as a faithfulness test.} \citet{chen2023do} define counterfactual simulatability, whether an
-explanation lets a reader predict the model's outputs on related counterfactual inputs, and find it low for
-GPT-4-class models. \citet{mayne2026positive} define normalized simulatability gain and
-find that self-explanations improve prediction of model behavior by 11--37\% across 18 models. \citet{mayne2025llms}
-find that self-generated counterfactuals are often valid but not minimal. \citet{karvonen2026would} build
-counterfactual-edit tests of explanations in the wild and stress a no-uplift baseline, which we adopt as an
-always-``unchanged'' predictor beside our main simulator results. We follow this line in scoring explanations by what they
-let a third party predict, and we add an engine that certifies each explanation and each edit.
+explanation lets a reader predict the model's outputs on edited inputs, and find it low for GPT-4-class models.
+\citet{karvonen2026would} stress a no-uplift baseline, which we adopt as an always-``unchanged'' predictor. We score
+explanations the same way, add an engine that certifies each explanation and edit, and run a 2nd simulator from
+another model family, since a single frozen simulator can bias results \citep{yu2026one}.
 
-\textbf{Training for faithful explanations.} CREDIT \citep{zhou2026did} trains models on counterfactual labels of what
-the model itself relied on. \citet{doi2025investigating} train on attribution-derived explanations and test transfer
-across explanation styles. \citet{hase2026counterfactual} reward chains of thought that let a simulator predict
-outputs on counterfactual inputs. \citet{guo2026introspective} show that explanation-trained models describe their
-own current behavior even when supervision is fixed. \citet{chen2024towards} fine-tune on synthetic data built to have consistent explanations across related inputs, and
-\citet{cheah2026training} use reinforcement learning against an intervention-based faithfulness reward and find weak
-transfer across interventions. \citet{chua2024bias} train for consistency under biasing
-features, and \citet{binder2024looking} fine-tune models to predict their own behavior. That explanation training can make behavior easier to predict is therefore established. Our targets come from a
-rule engine, not from the model, and our question is where the effect holds: on invented rules, on real rules, and
-under which training mix.
-We started with self-prediction and dropped it, since a model that predicts its own post-edit answer can simply
-re-solve the case.
+\textbf{Training for faithful explanations.} CREDIT \citep{zhou2026did}, \citet{hase2026counterfactual} and
+\citet{cheah2026training} train models toward explanations that track their own behavior, the last with weak
+transfer across interventions. That explanation training can make behavior easier to predict is established. Our
+targets come from a rule engine, not the model, and we ask where the effect holds: on invented rules, on real rules,
+and under which training mix. \citet{somov2026breaking} show that models can stay self-consistent while failing to
+update decisions after edits, so accuracy and faithfulness can move apart. Our decision-only control exists for this
+reason.
 
-\textbf{Why the control matters.} \citet{somov2026breaking} show that models can stay self-consistent while failing
-to update decisions after edits to intermediate structures, so accuracy and faithfulness can move apart. Our
-decision-only control exists for this reason.
-
-\textbf{Rules, priors and abstention.} RuleBench \citep{sun2024beyond} is the closest precedent for our invented-vs-real comparison: it tunes models on
-synthetic rules and tests transfer to a rule-following benchmark. \citet{sadhu2026verdict} delete, swap or negate
-the rule under a fixed case and find that verdicts often do not move, so accuracy does not show that a model uses
-the rule. \citet{winston2026solver} translate policies to SMT constraints and check agent actions with a solver, the
-solver-in-the-loop route that VERDICT takes. RuleArena \citep{zhou2024rulearena} benchmarks rule-guided reasoning on real
-rules such as tax and finds confusion between similar rules. ConditionalQA \citep{sun2021conditionalqa} and a policy
-compliance benchmark \citep{cisnerosvelarde2026policy} test conditional answers and compliance, and AbstentionBench
-\citep{kirichenko2025abstentionbench} shows that abstention is unsolved, which matches our untrained models scoring 0
-on ``cannot determine''. \citet{yamin2025can} and \citet{xu2026code} show that models fall back on priors when the
-context says otherwise. This is the reason we use invented domains, where no prior exists, next to real ones, where
-priors can pull against the policy text. \citet{morishita2024enhancing} find that a synthetic
-logic corpus helps logic, math and coding benchmarks. To our knowledge, no prior work compares invented and real rule
+\textbf{Rules and priors.} RuleBench \citep{sun2024beyond} tunes models on synthetic rules and tests transfer to a
+rule-following benchmark, the closest precedent for our invented-vs-real comparison. \citet{sadhu2026verdict} edit
+the rule under a fixed case and find that verdicts often do not move, so accuracy does not show that a model uses the
+rule. \citet{winston2026solver} check agent actions against policies with an SMT solver, the solver-in-the-loop route
+behind our ceiling. RuleArena \citep{zhou2024rulearena} finds confusion between similar real rules such as tax, and
+\citet{yamin2025can} show that models fall back on priors when the context says otherwise. We therefore pair invented
+domains, where no prior exists, with real ones. To our knowledge, no prior work compares invented and real rule
 domains as fine-tuning data at matched rows, rule families and steps, on held-out real rules.
-
-\textbf{Simulator choice.} \citet{yu2026one} show that a single frozen simulator can bias results in another setting.
-We run a 2nd simulator from another model family on our main grid.
 
 \section{Core Ideas}
 
