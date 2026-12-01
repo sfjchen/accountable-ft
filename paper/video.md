@@ -1,16 +1,16 @@
 # 1-minute video script
 
-Jonathan Chen and Eitan Green, CS 224V fall 2026. About 169 spoken words, 60 seconds at a brisk pace. The wording follows the poster's summary cards. Every number is from the paper
+Jonathan Chen and Eitan Green, CS 224V fall 2026. About 171 spoken words, 60 seconds at a brisk pace. The wording follows the poster. Every number is from the paper
 (`main.tex`) and poster (`poster.tex`), which name the logs.
 
 | Time | On screen | Voice |
 |---|---|---|
-| 0:00-0:08 | Poster title, then the Problem section | AI agents now screen loans and benefits, and an audit needs their real reasons. Can fine-tuning make a model's explanations hold up on real rules it has not seen? |
-| 0:08-0:20 | Methods, Fig. 3, pointing at the Terminal window and then the simulator box | We fine-tune Qwen 9B to give a decision and an explanation, checked by a rule engine. A frozen simulator never sees the case. From the explanation and an edit, it predicts the new answer. |
-| 0:20-0:30 | Experiment 1, Fig. 4 | On invented rules it works. Training the model to explain makes its next answer 9.9 points easier to predict than a matched control, at equal accuracy. |
-| 0:30-0:42 | Experiment 2, Fig. 5 and 6, then Fig. 8 in Conclusions | On real rules it never saw, accuracy still rises, from 58 to 71 percent, but the gain disappears. The model changes its answer on only 19 percent of the edits that should flip it. |
-| 0:42-0:52 | Experiment 3, Fig. 7 | Training on real rules instead of half invented gives 6.9 points more right, correctly explained answers. That is still only 13 to 23 percent, against 85 to 88 with a solver. |
-| 0:52-1:00 | Conclusions section | So test and train on the real rules, and keep a solver or a check. |
+| 0:00-0:08 | Poster title, then the Problem section | Models now screen loans and benefits, and a reviewer needs the real reason. Does training on invented, real or mixed rules make a model's explanations hold up on real rules it has not seen? |
+| 0:08-0:20 | Background and Methods, Fig. 3 | We fine-tune Qwen 9B to give a decision and an explanation, checked by a rule engine. Faithfulness means the answer changes when, and only when, the explanation says it should. |
+| 0:20-0:30 | Experiment 1, Fig. 4 | On invented rules it works. Training the model to explain makes its explanations predict what it does, by 9.9 points, at equal accuracy. |
+| 0:30-0:40 | Experiment 2, Fig. 5 and 6 | On real rules it never saw, accuracy still rises, from 58 to 71 percent, but the explanations stop predicting what it does. |
+| 0:40-0:52 | Experiment 3 and Analysis, Fig. 7 to 9 | Training on 4 real domains instead of 2 invented and 2 real gives 6.9 points more right, correctly explained answers, still only 13 to 23 percent. The models keep their answer when they should but rarely flip it when they should. |
+| 0:52-1:00 | Conclusions section | Accuracy carries over to new real rules, faithfulness does not. To carry over, train on real rules similar to the target. |
 
 ## Recording notes
 

@@ -25,6 +25,6 @@ Evals (labels from `bash score.sh list`), in row order: `v1-gemini`, `dependent-
 - `engine.py` rule engine, `gen.py` data generator, `domains/` policies.
 - `infer.py` model runner and simulator passes, `evaluate.py` metrics and CIs, `train.py` LoRA SFT with the matched loss.
 - `cluster.sh`, `score.sh`, `sim.sh`, `resim.py` (simulator reruns) jobs, `errors.py`, `seeds.py` (grid gains seed by seed), `arms.py` (real vs invented readout) analyses, `extract.py` (extract-then-engine ceiling), `tests/test_all.py`.
-- `probe.py` (prior-conflict test files) and `faith.py` (engine-scored faithfulness), the claim probes in DECISIONS.
+- `probe.py` (prior-conflict test files), `faith.py` (engine-scored faithfulness) and `analysis/` (Eitan's tables for them, which read the `data/*-pc.jsonl` files unzipped), the claim probes in DECISIONS.
 - `demo.py` replay of 1 committed case. `runs/` outputs, `data/` datasets. Commands in [OPS.md](OPS.md).
 - `paper/`: the paper (`main.pdf`), poster (`poster.pdf`), 60-second talk and demo narration (`video.md`), demo recording (`demo.mp4`) and the results note for our mentor (`mentor.pdf`). Each builds with `tectonic <name>.tex` from `paper/`.
