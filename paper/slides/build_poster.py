@@ -301,7 +301,7 @@ column(1, [
     ("cap", "**Fig. 5.** Blue = invented-rule tests, orange = real-rule tests. IRS rows: 3 training sets in the test we"
             " planned before the runs, which failed."),
     ("img", ("sim_real", 0.95)),
-    ("cap", "**Fig. 6.** Same bars as Fig. 4, on IRS dependents, never trained on (invented + real training). The"
+    ("cap", "**Fig. 6.** Same bars as Fig. 4, on IRS dependents, never trained on. The"
             " model's own explanation does not beat another case's, and the baseline beats the simulator."),
     ("bul", ["Accuracy still carries over: 58% untrained to 71% on IRS. With Claude Opus as the simulator, gains"
              " are also about 0."]),
