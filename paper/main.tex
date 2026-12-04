@@ -40,9 +40,10 @@ the 2 that writes engine-valid explanations (0.773 vs 0.000), and raises simulat
 to 13.1). The gain holds on an invented domain the model never trained on (+9.9) and needs the right reason, since
 swapping the cited facts for true but non-binding ones costs 7.9 points.
 
-On real rules, the gain does not transfer. On held-out mortgage rules it is +0.8 points, and our pre-registered test
-on IRS dependent rules fails: with the Gemini simulator the point estimate is negative for every training mix ($-$7.9 to $-$3.1). On these tests the model mostly stops responding to edits, and a predictor that always says ``unchanged'' beats the
-simulator. Real training data helps correctness, from a low base. In a 5-seed test that swaps 2 invented training
+On real rules we find no clear gain. On held-out mortgage rules it is +0.8 points [$-$3.6, 5.0], and our
+pre-registered test on IRS dependent rules fails: with the Gemini simulator the point estimate is negative for every
+training mix ($-$7.9 to $-$3.1). On the IRS test the model mostly stops responding to edits, and a predictor that
+always says ``unchanged'' beats the simulator. Real training data helps correctness, from a low base. In a 5-seed test that swaps 2 invented training
 domains for 2 real ones at matched rows and rule families, joint success (right decision with a valid explanation) on
 2 held-out real domains rises by 6.9 points (5.1 to 8.6), to 22.5\% and 13.4\%. For real-rule use, train on real
 rules, and do not read a simulatability result on invented rules as evidence about real ones.
@@ -84,7 +85,7 @@ Our contributions:
 \item A replication, with engine-certified targets and a matched control, of the known result that explanation
   training makes explanations predictive \citep{hase2026counterfactual,zhou2026did}, at no cost in accuracy, with 2
   controls showing the gain depends on the cited reason.
-\item A negative result. The gain does not transfer to real rules, and a pre-registered test fails. An error analysis
+\item A negative result. We find no clear gain on held-out real rules, and a pre-registered test fails. An error analysis
   shows the model learned the explanation format and not the scope of real rules.
 \item A registered, structure-matched comparison showing that real training domains beat invented ones on
   held-out real rules by 6.9 points of joint success.
@@ -104,21 +105,24 @@ accuracy with the model's own explanation minus its accuracy with another case's
 \section{Related Work}
 
 \textbf{Simulatability as a faithfulness test.} \citet{chen2023do} define counterfactual simulatability, whether an
-explanation lets a reader predict the model's outputs on edited inputs, and find it low for GPT-4-class models.
+explanation lets a reader predict the model's outputs on edited inputs, and find it low for GPT-4-class models. \citet{mayne2025llms} find self-generated counterfactuals unreliable, and
+\citet{mayne2026positive} find that self-explanations still help predict model behavior.
 \citet{karvonen2026would} stress a no-uplift baseline, which we adopt as an always-``unchanged'' predictor. We score
 explanations the same way, add an engine that certifies each explanation and edit, and run a 2nd simulator from
-another model family, since a single frozen simulator can bias results \citep{yu2026one}.
+another model family so that no result rests on 1 simulator.
 
 \textbf{Training for faithful explanations.} CREDIT \citep{zhou2026did}, \citet{hase2026counterfactual} and
 \citet{cheah2026training} train models toward explanations that track their own behavior, the last with weak
-transfer across interventions. That explanation training can make behavior easier to predict is established. Our
+transfer across interventions. \citet{chen2024towards} fine-tune for explanations consistent across related inputs,
+and \citet{doi2025investigating} study how training for faithful self-explanations generalizes. That explanation training can make behavior easier to predict is established. Our
 targets come from a rule engine, not the model, and we ask where the effect holds: on invented rules, on real rules,
 and under which training mix. \citet{somov2026breaking} show that models can stay self-consistent while failing to
 update decisions after edits, so accuracy and faithfulness can move apart. Our decision-only control exists for this
 reason.
 
 \textbf{Rules and priors.} RuleBench \citep{sun2024beyond} tunes models on synthetic rules and tests transfer to a
-rule-following benchmark, the closest precedent for our invented-vs-real comparison. \citet{sadhu2026verdict} edit
+rule-following benchmark, the closest precedent for our invented-vs-real comparison, and \citet{morishita2024enhancing} show that a
+synthetic logic corpus improves reasoning benchmarks. \citet{sadhu2026verdict} edit
 the rule under a fixed case and find that verdicts often do not move, so accuracy does not show that a model uses the
 rule. \citet{winston2026solver} check agent actions against policies with an SMT solver, the solver-in-the-loop route
 behind our ceiling. RuleArena \citep{zhou2024rulearena} finds confusion between similar real rules such as tax, and
@@ -143,7 +147,7 @@ their sources and simplifications are documented per domain.
 
 Case prose comes from Gemini with an extraction check that drops prose that distorts a fact. An audit found engine
 labels sound on all 205 checked ``cannot determine'' pairs and about 10\% of ``cannot determine'' prose lossy, so we
-drop 222 flagged items. We split at 2 levels. Whole domains are held out (Table~\ref{tab:domains}), and inside a training domain we hold out whole rule families. A family is 1 set of 5--8 rule types, written out as several policies with different thresholds, so every test case falls under a policy the model never saw. Every
+drop 222 flagged items from the training rows. Test sets keep them (67 items in round 1). We split at 2 levels. Whole domains are held out (Table~\ref{tab:domains}), and inside a training domain we hold out whole rule families. A family is 1 set of 5--8 rule types, written out as several policies with different thresholds, so every test case falls under a policy the model never saw. Every
 rule shape also appears in training, so permit, never trained on, tests transfer to new vocabulary.
 
 \begin{table}[t]
@@ -189,7 +193,8 @@ answers each edited case fresh. A frozen simulator (Gemini 3.5 Flash-Lite, with 
 the grid) sees the policy, the edit, and the model's original decision, policy support and assumptions, and predicts the fresh answer. It does not see the model's ``smallest change'' line, which would give away flip edits.
 
 \emph{Gain} is simulator accuracy with the model's own explanation minus accuracy with a shuffled one, taken from
-another case under the same policy with the same decision. The item's own decision line stays in both. Our first
+another case under the same policy with the same decision when one exists. On round 1, 111 of 2,244 items have no
+such partner. Keeping only matched items moves the headline gain from 9.9 to 10.5 points. The item's own decision line stays in both. Our first
 shuffled control replaced the decision line too, and that alone produced most of the pilot gain.
 
 Two more controls separate reasons from form. The \emph{wrong-reason} control keeps decision, format, item count and
@@ -200,14 +205,17 @@ the untrained base model write the explanation for the trained model's fixed dec
 
 Confidence intervals are 95\% bootstrap intervals clustered by rule family, paired on shared items, except in the real-vs-invented test, where seeds are the unit and intervals are Welch $t$ intervals over 5 + 5 seeds. We apply Holm
 correction across the 3 mix contrasts per test. We registered the grid, its main score and the real-vs-invented test
-in the repository before the runs that answer them, and we label every post hoc readout as such.
+in our decision log before the runs that answer them, and we label every post hoc readout as such. Two other
+registered predictions are not in the main text: the grid's gain on the held-out review domain also failed (+1.1,
++4.5 and +2.5 points, every interval covering 0), and 2 probes (thresholds moved against pretraining priors, and 2
+more 2-domain mixes) are reported descriptively in the decision log.
 
 \section{Experimental Results}
 
 \subsection{Invented rules: explanations become predictive}
 
 \begin{table}[t]
-\centering\small
+\centering\small\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
  & Expl. & Dec.-only & Base \\
@@ -243,7 +251,7 @@ answer. Against the prompted control, trained explanations win by 4.3 points [1.
 10.6 [6.0, 15.7] on answer-changing edits. Prompted explanations are 1.7 times longer and cite distractor facts 75\%
 of the time, against 13\% for trained ones.
 
-\subsection{Real rules: the gain does not transfer}
+\subsection{Real rules: no clear gain}
 
 \begin{figure}[t]
 \centering
@@ -272,7 +280,9 @@ still informs the simulator (0.70--0.71 with it against 0.47--0.51 without), but
 ``unchanged'' scores 0.79--0.94, above every simulator number. The model keeps its answer on most edits, including
 ones that should change it: of 1,386 edits where the engine's decision flips, the model's decision changes on 263
 (19\%, pooled over the 9 explanation-trained runs, on the simulator's edit set). A simulator that trusts the cited reason predicts a change that
-does not come.
+does not come. The cited reason still carries some information: own minus wrong-reason is positive for every mix
+(+3.5, +0.5 and +2.4 points, Appendix~\ref{app:grid}), but no simulator reading of the explanation beats always
+``unchanged''.
 
 \begin{table}[t]
 \centering\small
@@ -309,10 +319,10 @@ had never seen.
  & Invented & Real & Mixed \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{All 6 tests}} \\
-Explanation correctness & 39.8 & 40.2 & \textbf{49.4} \\
+Explanation validity & 39.8 & 40.2 & \textbf{49.4} \\
 Accuracy & 78.2 & 79.8 & \textbf{87.1} \\
 \multicolumn{4}{@{}l}{\emph{3 real-rule tests}} \\
-Explanation correctness & 18.9 & \textbf{44.1} & 39.7 \\
+Explanation validity & 18.9 & \textbf{44.1} & 39.7 \\
 Accuracy & 67.4 & 82.9 & \textbf{84.1} \\
 \bottomrule
 \end{tabular}
@@ -322,7 +332,7 @@ mortgage, SNAP, IRS dependents. Eval \logname{grid-\allowbreak{}seeds}.}
 \end{table}
 
 Table~\ref{tab:grid} compares the mixes. Each specialist is best on its own kind of rule, and the other specialist
-trails by 17--47 points of correctness. The mixed model is best overall. This is not a data-volume effect, since
+trails by 17--47 points of validity. The mixed model is best overall. This is not a data-volume effect, since
 every mix has 3,600 rows and 266--270 root cases, and real-only has the most text. The mixed model has twice the rule
 families at half the rows per domain. On IRS dependents, which no mix trains on, mixed leads real-only on
 accuracy (+3.1 [0.5, 5.8]) and trails on joint success ($-$3.5 [$-$5.3, $-$1.5], eval
@@ -403,7 +413,7 @@ names as a condition, facts that feed a computed quantity and facts that only an
 21\% and 36\% for R4.
 
 \begin{table}[t]
-\centering\small
+\centering\small\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
  & \multicolumn{2}{c}{IRS dep.} & \multicolumn{2}{c}{FMLA} \\
@@ -498,7 +508,9 @@ overstate what transfers. A result on invented rules needs a real-rule check bef
 data they teach the format (9.3\% joint success on IRS dependents against 2.4\% untrained) and add nothing once 4
 real domains are trained.
 
-\textbf{Limits.} We use 1 schema and 1 model size (9B). We do not claim that explanations describe how the model
+\textbf{Limits.} We use 1 schema and 1 model size (9B). Outside the arms tests, intervals resample rule
+families with the 3 seeds pooled, so they omit seed variance, and Holm covers the 3 contrasts within 1 test, metric
+and simulator, not every test and simulator. We do not claim that explanations describe how the model
 computes, which would need interpretability tools. The arms test has no decision-only runs, so the paired gain is not measured on its 2
 held-out domains, and its simulator read there is post hoc. Opus runs through a command-line client without temperature control, so a rerun can differ slightly.
 
@@ -514,8 +526,8 @@ test how far the invented-rule result reaches.
 \section{Conclusion}
 
 Fine-tuning on engine-verified explanations makes a 9B model's stated reasons predict its behavior under edits on
-invented rules, beyond a matched control and at equal accuracy, and the effect depends on citing the right reason. The
-effect does not carry to real rules the model has not trained on. There the model reproduces the format while
+invented rules, beyond a matched control and at equal accuracy, and the effect depends on citing the right reason. On real
+rules the model has not trained on we find no clear gain. There the model reproduces the format while
 misapplying exceptions and scope. Real training domains raise correctness on held-out real rules by 6.9 points of
 joint success over invented ones at matched structure, and adding the invented rows back to the real ones shows no
 further gain. The practical
@@ -527,6 +539,10 @@ Jonathan built the rule engine, the generator, the prose pipeline and the fine-t
 harness, the edit set, the prompted baselines, the mortgage domain and the related work survey.
 Both did the error analysis and the writing. Code and data are in the project repository. Each eval named here is a label that
 \texttt{bash score.sh list} prints and \texttt{bash score.sh run} reruns.
+
+\section*{Acknowledgments}
+
+We thank Cyrus Zhou for mentoring this project.
 
 \bibliography{refs}
 
@@ -638,7 +654,7 @@ Metric & Definition \\
 \midrule
 Accuracy & The decision matches the engine, over 3 classes (approve, deny, cannot determine). \\
 Explanation validity & The cited facts, rules and defaults form a justification that the engine certifies as
-  sufficient and minimal. Also called correctness. \\
+  sufficient and minimal. \\
 Decision follows explanation & The engine's decision with the model's cited values substituted equals the model's
   stated decision. \\
 Simulatability gain & Simulator accuracy with the model's own explanation minus accuracy with a shuffled one. \\
@@ -652,6 +668,7 @@ Joint success & The decision is right, and the explanation is valid and cites at
 \end{table}
 
 \section{Further Grid Results}
+\label{app:grid}
 
 Simulatability gain by test with Gemini, in points, for invented-only / real-only / mixed: grant 8.0 / 3.3 / 5.5,
 trial 8.0 / 3.3 / 5.2, review 1.1 / 4.5 / 2.4, mortgage 0.1 / 3.9 / 6.2, SNAP 2.8 / 2.0 / 3.9. No gain contrast
@@ -666,6 +683,6 @@ minus invented-only +5.4. On the invented tests, invented-only leads.
 
 Before training, on 150-case pilots, Gemini 3.5 Flash-Lite and Qwen3.5-9B reached 0.77 and 0.60 accuracy, both
 answered 0 of 97 ``cannot determine'' cases correctly, and 298 of 305 wrong Qwen answers contradicted their own
-explanation (evals \logname{*-\allowbreak{}lite}, Nov 9).
+explanation (pilot runs, Nov 9).
 
 \end{document}
