@@ -314,12 +314,16 @@ class Runner:
             eb = {"chat_template_kwargs": {"enable_thinking": d["thinking"]}, "reasoning": {"enabled": d["thinking"]}}
             eb |= {"top_k": d["top_k"]} if d["top_k"] > 0 else {}
             eb = {k: v for k, v in (eb | self.extra).items() if v is not None}
+            # Claude 5 models on Anthropic's OpenAI-compatible endpoint refuse temperature, so they decode at the API
+            # default and get no sampling or vllm fields
+            cl = self.model.startswith("claude")
+            smp = {} if cl else {"temperature": d["temperature"], "top_p": d["top_p"], "seed": d["seed"]}
+            eb = {} if cl else eb
             msgs, mt = [{"role": "system", "content": sys_}, {"role": "user", "content": prm}], d["max_tokens"]
             for _ in range(2):
                 try:
-                    r = await self.cli.chat.completions.create(model=self.model, messages=msgs,
-                            temperature=d["temperature"], top_p=d["top_p"], max_tokens=mt, seed=d["seed"],
-                            extra_body=eb)
+                    r = await self.cli.chat.completions.create(model=self.model, messages=msgs, max_tokens=mt,
+                            extra_body=eb, **smp)
                     break
                 except Exception as e:
                     # a long prompt (a predict pass over a frozen answer that ran to the limit) plus max_tokens
