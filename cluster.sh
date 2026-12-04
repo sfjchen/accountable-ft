@@ -28,9 +28,8 @@ CLUSTER=${CLUSTER:-$([[ -d /juice2/scr2/nlp/cs224v ]] && echo sc || echo farmsha
 if [[ $CLUSTER == sc ]]; then
   # everything, the uv binary and run metadata included, stays in the project folder, not the shared account's home
   SCRATCH=${SCRATCH:-/juice2/scr2/nlp/cs224v/jchen04-aft} META_HOME=$SCRATCH/meta BIN=$SCRATCH/.local/bin
-  # SC_PART=jag-standard runs GPU jobs on the NLP group's own tier (priority 1500, vs 5 on sc-loprio, which those jobs
-  # preempt), under the shared account's fair share
-  PART=(--partition="${SC_PART:-sc-loprio}" --account=nlp) CPUPART=(--partition=sc-loprio --account=nlp)
+  # sc-loprio only: the NLP group's own jag tiers are not ours to use
+  PART=(--partition=sc-loprio --account=nlp) CPUPART=(--partition=sc-loprio --account=nlp)
   # any GPU with 48 GB or more that the cu126 training stack supports (not Blackwell)
   GPU=(--gres=gpu:1 "--constraint=48G|80G|141G")
   # node /tmp can be full, which kills triton's gcc build inside vllm startup
