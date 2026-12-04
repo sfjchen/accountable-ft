@@ -276,7 +276,8 @@ class Runner:
         if backend == "openai":
             from openai import AsyncOpenAI
             key = os.environ.get(key_env or "", "") or "EMPTY"
-            # thinking answers on a busy local server can take 10-20 min, hence the 1 h default; lower --timeout for API runs
+            # thinking answers on a busy local server can take 10-20 min, hence the 1 h default;
+            # lower --timeout for API runs
             self.cli = AsyncOpenAI(base_url=base_url, api_key=key, max_retries=0, timeout=timeout)
         elif backend == "gemini":
             self.cli = gen.gemini_client(vertex)
