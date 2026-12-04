@@ -256,8 +256,8 @@ class Runner:
         """
         Sets up the backend client and loads the cache. dec: temperature, top_p, top_k (0 off), max_tokens, seed,
         thinking. extra goes to extra_body (openai, a null drops a default key) or vllm.LLM(). rep shifts every seed by
-        1000 * rep. vertex is a Vertex location for gemini. ctag is a cache tag, required for a local checkpoint. timeout
-        is the openai client's per-request seconds.
+        1000 * rep. vertex is a Vertex location for gemini. ctag is a cache tag, required for a local checkpoint.
+        timeout is the openai client's per-request seconds.
         """
         gen.load_env()
         self.backend, self.model, self.dec, self.extra, self.rep = backend, model, dec, extra or {}, rep
@@ -652,7 +652,8 @@ def main():
         pr = gen.PRICES.get(a.model)
         cost = [round((tok["in_tokens"][i] * pr[0] + (tok["out_tokens"][i] + tok["think_tokens"][i]) * pr[1]) /
                 1e6, 4) for i in (0, 1)] if pr else None
-        meta = {"git_sha": git_sha, "git_dirty": git_dirty, "model": a.model, "backend": a.backend, "vertex": a.vertex, "mode": mode, "no_account": na,
+        meta = {"git_sha": git_sha, "git_dirty": git_dirty, "model": a.model, "backend": a.backend,
+                "vertex": a.vertex, "mode": mode, "no_account": na,
                 "shuffle_accounts": sh, "shuf_missing": miss if a.mode != "answer" and sh else None,
                 "wrong_missing": miss if a.wrong_accounts else None,
                 "cases": a.cases, "cache_tag": a.cache_tag, "sample_seed": a.sample_seed, "decoding": dec,
