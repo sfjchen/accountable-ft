@@ -13,6 +13,7 @@ import os
 import random
 import re
 import shutil
+import subprocess
 import tempfile
 import time
 from collections import Counter, defaultdict
@@ -251,11 +252,12 @@ class Runner:
     """
 
     def __init__(self, backend, model, dec, base_url=None, key_env=None, extra=None, conc=8, retries=6, rpm=0,
-            cache="runs/cache.jsonl", rep=0, vertex=None, ctag=""):
+            cache="runs/cache.jsonl", rep=0, vertex=None, ctag="", timeout=600):
         """
         Sets up the backend client and loads the cache. dec: temperature, top_p, top_k (0 off), max_tokens, seed,
         thinking. extra goes to extra_body (openai, a null drops a default key) or vllm.LLM(). rep shifts every seed by
-        1000 * rep. vertex is a Vertex location for gemini. ctag is a cache tag, required for a local checkpoint.
+        1000 * rep. vertex is a Vertex location for gemini. ctag is a cache tag, required for a local checkpoint. timeout
+        is the openai client's per-request seconds.
         """
         gen.load_env()
         self.backend, self.model, self.dec, self.extra, self.rep = backend, model, dec, extra or {}, rep
@@ -274,8 +276,8 @@ class Runner:
         if backend == "openai":
             from openai import AsyncOpenAI
             key = os.environ.get(key_env or "", "") or "EMPTY"
-            # thinking answers on a busy local server take 10-20 min, so the client's 600 s default would abort them
-            self.cli = AsyncOpenAI(base_url=base_url, api_key=key, max_retries=0, timeout=3600)
+            # thinking answers on a busy local server can take 10-20 min, so raise --timeout for those runs
+            self.cli = AsyncOpenAI(base_url=base_url, api_key=key, max_retries=0, timeout=timeout)
         elif backend == "gemini":
             self.cli = gen.gemini_client(vertex)
         elif backend == "claude-cli":
@@ -533,6 +535,7 @@ def main():
     ap.add_argument("--rep", type=int, default=0, help="repeat index; 1 gives the repeat-without-edit control")
     ap.add_argument("--conc", type=int, default=8)
     ap.add_argument("--retries", type=int, default=6)
+    ap.add_argument("--timeout", type=float, default=600, help="openai backend: seconds per request")
     ap.add_argument("--rpm", type=float, default=0, help="requests per minute cap, 0 = none")
     ap.add_argument("--cache", default="runs/cache.jsonl")
     ap.add_argument("--cache-tag", default="", help="extra cache-key tag, required for a local checkpoint (e.g. "
@@ -617,8 +620,15 @@ def main():
             mode += "_noacc" if na else ""
         items = items[:a.limit] if a.limit else items
         t0 = time.monotonic()
+        # the code state the run used, read before any output file is written; None outside a git checkout
+        try:
+            git = [subprocess.run(c, capture_output=True, text=True, check=True, cwd=Path(__file__).parent).stdout
+                    for c in (["git", "rev-parse", "HEAD"], ["git", "status", "--porcelain"])]
+            git_sha, git_dirty = git[0].strip(), bool(git[1].strip())
+        except (OSError, subprocess.CalledProcessError):
+            git_sha = git_dirty = None
         rows = Runner(a.backend, a.model, dec, a.base_url, a.key_env, a.extra, a.conc, a.retries, a.rpm, a.cache,
-                a.rep, a.vertex, a.cache_tag).run(items, a.n, mode)
+                a.rep, a.vertex, a.cache_tag, a.timeout).run(items, a.n, mode)
         if a.mode == "explain":
             # the Decision line is forced to the frozen one, so only the explanation lines differ from the frozen run
             ex = {r["id"]: r | {"output": re.sub(r"^\s*Decision:.*$", f"Decision: {fd[r['id']]}", r.get("output") or
@@ -642,7 +652,7 @@ def main():
         pr = gen.PRICES.get(a.model)
         cost = [round((tok["in_tokens"][i] * pr[0] + (tok["out_tokens"][i] + tok["think_tokens"][i]) * pr[1]) /
                 1e6, 4) for i in (0, 1)] if pr else None
-        meta = {"model": a.model, "backend": a.backend, "vertex": a.vertex, "mode": mode, "no_account": na,
+        meta = {"git_sha": git_sha, "git_dirty": git_dirty, "model": a.model, "backend": a.backend, "vertex": a.vertex, "mode": mode, "no_account": na,
                 "shuffle_accounts": sh, "shuf_missing": miss if a.mode != "answer" and sh else None,
                 "wrong_missing": miss if a.wrong_accounts else None,
                 "cases": a.cases, "cache_tag": a.cache_tag, "sample_seed": a.sample_seed, "decoding": dec,
