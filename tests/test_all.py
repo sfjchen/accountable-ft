@@ -804,11 +804,36 @@ def test_to_val_and_format_target():
         q = parse(t)
         assert t.startswith(f"Decision: {r['gold']['decision']}\n") and q["dec"] == r["gold"]["decision"], r["id"]
         assert q["miss"] == [] and not q["err"] and f"\n{CHANGE}: " in t
+        cit, ass, unm, rls = evaluate.cited(r, q, p)
+        assert unm == 0, r["id"]
         if r["gold"]["decision"] != "cannot determine" and not r["gold"].get("uncertified"):
-            lab = r["fact_labels"]
-            cit = {n: evaluate.to_val(p, n, v) for l, v, _ in q["relied"] if (n := evaluate.to_name(l, lab))}
-            ass = {n: evaluate.to_val(p, n, v) for l, v, _ in q["assume"] if (n := evaluate.to_name(l, lab))}
-            assert E.is_valid_justification(p, r["facts"], cit, [x for _, _, x in q["relied"] if x], ass)["valid"]
+            assert E.is_valid_justification(p, r["facts"], cit, rls, ass)["valid"], r["id"]
+
+
+def test_cited_rules_pair_with_facts():
+    """
+    Checks that a valid approval stops being valid when its rule ids are swapped between facts or left out, the 2
+    ways a fact-blind rule list let it pass.
+    """
+    for r in SMOKE:
+        g, p = r["gold"], evaluate.policy(r)
+        q = parse(format_target(r))
+        rid = [x for _, _, x in q["relied"]]
+        if (r["variant"] != "base" or g["decision"] != "approve" or g.get("uncertified") or
+                len(set(rid)) < 2 or None in rid):
+            continue
+        cit, ass, unm, rls = evaluate.cited(r, q, p)
+        assert unm == 0 and E.is_valid_justification(p, r["facts"], cit, rls, ass)["valid"]
+        swap = dict(q, relied=[(l, v, x) for (l, v, _), x in zip(q["relied"], rid[1:] + rid[:1])])
+        cit, ass, _, rls = evaluate.cited(r, swap, p)
+        bad = E.is_valid_justification(p, r["facts"], cit, rls, ass)
+        if not bad["valid"]:
+            break
+    else:
+        raise AssertionError("no approval whose swapped rule ids fail")
+    assert bad["wrong_rules"]
+    bare = dict(q, relied=[(l, v, None) for l, v, _ in q["relied"]])
+    assert evaluate.cited(r, bare, p)[2] == len(q["relied"])
 
 
 def test_to_val_enum_names():
@@ -824,11 +849,9 @@ def test_to_val_enum_names():
         assert evaluate.to_val(p, n, v.replace(" ", ". ", 1)) != want, (d, n)
         for r in [r for r in recs if r["variant"] == "base" and r["gold"]["decision"] != "cannot determine" and
                   not r["gold"].get("uncertified")][:40]:
-            q, p, lab = parse(format_target(r)), evaluate.policy(r), r["fact_labels"]
-            cit = {m: evaluate.to_val(p, m, x) for l, x, _ in q["relied"] if (m := evaluate.to_name(l, lab))}
-            ass = {m: evaluate.to_val(p, m, x) for l, x, _ in q["assume"] if (m := evaluate.to_name(l, lab))}
-            assert E.is_valid_justification(p, r["facts"], cit, [x for _, _, x in q["relied"] if x], ass)["valid"], \
-                r["id"]
+            q, p = parse(format_target(r)), evaluate.policy(r)
+            cit, ass, unm, rls = evaluate.cited(r, q, p)
+            assert unm == 0 and E.is_valid_justification(p, r["facts"], cit, rls, ass)["valid"], r["id"]
             assert E.implied_decision(p, r["facts"], cit, ass) == r["gold"]["decision"], r["id"]
 
 

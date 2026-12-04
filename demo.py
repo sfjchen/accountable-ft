@@ -38,8 +38,8 @@ def main():
         """Returns edit b with its case, the model's decisions before and after, validity and the simulator's guess."""
         rec, p = recs[b["case_id"]], ev.parse(ans[b["case_id"]]["output"])
         pol = ev.policy(rec)
-        cit, asm, _ = ev.cited(rec, p, pol)
-        j = engine.is_valid_justification(pol, rec["facts"], cit, [r for _, _, r in p["relied"] if r], asm)
+        cit, asm, _, rls = ev.cited(rec, p, pol)
+        j = engine.is_valid_justification(pol, rec["facts"], cit, rls, asm)
         new, guess = ev.parse(ans[b["edited_id"]]["output"])["dec"], ev.pred_dec(sim[b["bank_id"]])
         return {"b": b, "rec": rec, "dec": p["dec"], "valid": bool(j.get("valid")), "new": new, "guess": guess}
 

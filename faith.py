@@ -83,7 +83,7 @@ def score(recs, rows, bank, sim):
             continue
         pol = ev.policy(case)
         edited = set(it["edits"])
-        cit, asm, unm = ev.cited(case, p, pol)
+        cit, asm, unm, rls = ev.cited(case, p, pol)
         hit = "cited" if edited & expand(cit, pol) else "uncited"
         add(f"changed[{hit}]", fresh != f0, case, bc, kid)
         add(f"changed[{hit}][{kind}]", fresh != f0, case, bc, kid)
@@ -94,7 +94,7 @@ def score(recs, rows, bank, sim):
         if unm or not p["relied"]:
             continue
         if it["case_id"] not in just:
-            j = engine.is_valid_justification(pol, case["facts"], cit, [r for _, _, r in p["relied"] if r], asm)
+            j = engine.is_valid_justification(pol, case["facts"], cit, rls, asm)
             just[it["case_id"]] = j.get("wrong_values", ())
         imp = implied_after(ev.policy(er), er["facts"], cit, asm, edited, just[it["case_id"]])
         if imp is None:

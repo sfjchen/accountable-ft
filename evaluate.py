@@ -246,14 +246,18 @@ def policy(rec):
 
 
 def cited(rec, p, pol):
-    """Returns (cited {fact: value}, assumed {fact: value}, unmatched label count) of a parsed explanation."""
-    lab, cit, unm = rec.get("fact_labels", {}), {}, 0
-    for l, v, _ in p["relied"]:
+    """
+    Returns (cited {fact: value}, assumed {fact: value}, unmatched count, cited {fact: [rule ids]}) of a parsed
+    explanation. A support item with an unknown label or no rule id counts as unmatched, since FORMAT asks for both.
+    """
+    lab, cit, unm, rules = rec.get("fact_labels", {}), {}, 0, {}
+    for l, v, r in p["relied"]:
         n = to_name(l, lab)
-        unm += n is None
+        unm += n is None or r is None
         if n:
             cit[n] = to_val(pol, n, v)
-    return cit, {n: to_val(pol, n, v) for l, v, _ in p["assume"] if (n := to_name(l, lab))}, unm
+            rules.setdefault(n, []).extend([r] if r else [])
+    return cit, {n: to_val(pol, n, v) for l, v, _ in p["assume"] if (n := to_name(l, lab))}, unm, rules
 
 
 def score(recs, rows, aux, bank=(), dump=None):
@@ -334,10 +338,10 @@ def score(recs, rows, aux, bank=(), dump=None):
                 V |= {rid: False} if p is ps[0] else {}
                 continue
             pol = policy(rec)
-            cit, asm, unm = cited(rec, p, pol)
+            cit, asm, unm, rls = cited(rec, p, pol)
             cov["none_unsupported_support"] += not p["relied"] and g["decision"] != CD
             j = ({"valid": None, "uncertified": True, "reason": "label uncertified"} if g.get("uncertified") else
-                    engine.is_valid_justification(pol, rec["facts"], cit, [r for _, _, r in p["relied"] if r], asm))
+                    engine.is_valid_justification(pol, rec["facts"], cit, rls, asm))
             # joint: the right decision with a valid explanation that, when it denies or cannot decide, names at
             # least 1 binding rule (that fails, or that an unknown fact leaves undecided), and uncertified counts as
             # a failure

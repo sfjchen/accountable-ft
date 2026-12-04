@@ -1,6 +1,6 @@
 #!/bin/bash
-# Rescores every eval the report cites, each under stamp-run (~/dev/scripts/stamp-run on PATH), from a clean
-# checkout of the commit to stamp. Every eval is independent, so a Slurm array can run them at once.
+# Rescores every eval the report cites, each under stamp-run (~/dev/scripts/stamp-run on PATH, else a plain log),
+# from a clean checkout of the commit to stamp. Every eval is independent, so a Slurm array can run them at once.
 #   bash score.sh list        prints the evals, 1 per line: <log label> <command>
 #   bash score.sh run <i>     runs eval i (1-based) under stamp-run, log final-<label>-eval-<commit>-<date>.log
 #   bash score.sh all         runs every eval in turn
@@ -137,7 +137,7 @@ evals() {
   # (accuracy, validity and gain split by prior_conflict) and faith.py (prior_follow, engine faithfulness)
   for f in mortgage-split-pc snap-pc dependent-pc; do
     [ -s runs/$f-rm-mix-decision-e2-s2.simulate_shuf.jsonl ] || continue
-    R=$(g2 $f- | tr ' ' '\n' | while read -r x; do [ -s "$x" ] && printf '%s ' "$x"; done)
+    R=$(g2 $f- | tr ' ' '\n' | while read -r x; do if [ -s "$x" ]; then printf '%s ' "$x"; fi; done)
     echo "$f-grid-gemini $E $R--data data/$f.jsonl --bank data/$f.bank.jsonl --compare decision --contrast" \
       "$f-rm-mix $f-rm-real $f-rm-inv --json $J/$f-grid-gemini.json"
     echo "$f-faith $PY faith.py $R--data data/$f.jsonl --bank data/$f.bank.jsonl --json $J/$f-faith.json"
@@ -146,7 +146,7 @@ evals() {
   for f in v1 mortgage-split snap dependent review-x; do
     p=; [ $f = v1 ] || p=$f-
     d=$f
-    R=$(g2 "$p" | tr ' ' '\n' | while read -r x; do [ -s "$x" ] && printf '%s ' "$x"; done)
+    R=$(g2 "$p" | tr ' ' '\n' | while read -r x; do if [ -s "$x" ]; then printf '%s ' "$x"; fi; done)
     echo "$f-faith $PY faith.py $R--data data/$d.jsonl --bank data/$d.bank.jsonl --json $J/$f-faith.json"
   done
   # the extract-then-engine baseline (extract.py) on the arms' held-out cases
@@ -161,6 +161,8 @@ evals() {
     "data/dependent-x.bank.jsonl --json $J/dependent-pool-base.json"
   echo "fmla-base $E runs/fmla-base-thinkoff.jsonl --data data/fmla.jsonl --bank data/fmla.bank.jsonl" \
     "--json $J/fmla-base.json"
+  # the grid gains seed by seed, from the grid JSON tables above
+  echo "grid-seeds $PY seeds.py $J"
 }
 
 mkdir -p "$J"
@@ -170,6 +172,11 @@ case ${1:?usage: bash score.sh list | run <i> | all} in
     ln=$(evals | sed -n "${2:?missing eval number}p")
     [ -n "$ln" ] || { echo "no eval $2"; exit 1; }
     [ -z "${RAW:-}" ] || ln=$(sed -E "s/^([^ ]+)/\1-raw/; s/\.json( |\$)/-raw.json --contrast-raw $RAW\1/" <<< "$ln")
-    eval "STAMP_DIR=$LOGS stamp-run final-${ln%% *}-eval -- ${ln#* }" > /dev/null ;;
+    # without stamp-run (Jon's ~/dev/scripts), the output goes to LOGS/final-<label>-eval.log with no header
+    if command -v stamp-run > /dev/null; then
+      eval "STAMP_DIR=$LOGS stamp-run final-${ln%% *}-eval -- ${ln#* }" > /dev/null
+    else
+      eval "${ln#* }" > "$LOGS/final-${ln%% *}-eval.log" 2>&1
+    fi ;;
   all) n=$(evals | wc -l); for i in $(seq "$n"); do bash "$0" run "$i"; done ;;
 esac
