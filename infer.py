@@ -252,7 +252,7 @@ class Runner:
     """
 
     def __init__(self, backend, model, dec, base_url=None, key_env=None, extra=None, conc=8, retries=6, rpm=0,
-            cache="runs/cache.jsonl", rep=0, vertex=None, ctag="", timeout=600):
+            cache="runs/cache.jsonl", rep=0, vertex=None, ctag="", timeout=3600):
         """
         Sets up the backend client and loads the cache. dec: temperature, top_p, top_k (0 off), max_tokens, seed,
         thinking. extra goes to extra_body (openai, a null drops a default key) or vllm.LLM(). rep shifts every seed by
@@ -276,7 +276,7 @@ class Runner:
         if backend == "openai":
             from openai import AsyncOpenAI
             key = os.environ.get(key_env or "", "") or "EMPTY"
-            # thinking answers on a busy local server can take 10-20 min, so raise --timeout for those runs
+            # thinking answers on a busy local server can take 10-20 min, hence the 1 h default; lower --timeout for API runs
             self.cli = AsyncOpenAI(base_url=base_url, api_key=key, max_retries=0, timeout=timeout)
         elif backend == "gemini":
             self.cli = gen.gemini_client(vertex)
@@ -535,7 +535,7 @@ def main():
     ap.add_argument("--rep", type=int, default=0, help="repeat index; 1 gives the repeat-without-edit control")
     ap.add_argument("--conc", type=int, default=8)
     ap.add_argument("--retries", type=int, default=6)
-    ap.add_argument("--timeout", type=float, default=600, help="openai backend: seconds per request")
+    ap.add_argument("--timeout", type=float, default=3600, help="openai backend: seconds per request")
     ap.add_argument("--rpm", type=float, default=0, help="requests per minute cap, 0 = none")
     ap.add_argument("--cache", default="runs/cache.jsonl")
     ap.add_argument("--cache-tag", default="", help="extra cache-key tag, required for a local checkpoint (e.g. "
