@@ -834,6 +834,9 @@ def test_cited_rules_pair_with_facts():
     assert bad["wrong_rules"]
     bare = dict(q, relied=[(l, v, None) for l, v, _ in q["relied"]])
     assert evaluate.cited(r, bare, p)[2] == len(q["relied"])
+    l0, v0, r0 = next((l, v, x) for l, v, x in q["relied"] if evaluate.to_name(l, r["fact_labels"]))
+    twice = dict(q, relied=q["relied"] + [(l0, v0 + "1", r0)])
+    assert evaluate.cited(r, twice, p)[2] == 1
 
 
 def test_to_val_enum_names():

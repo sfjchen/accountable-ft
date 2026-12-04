@@ -248,14 +248,17 @@ def policy(rec):
 def cited(rec, p, pol):
     """
     Returns (cited {fact: value}, assumed {fact: value}, unmatched count, cited {fact: [rule ids]}) of a parsed
-    explanation. A support item with an unknown label or no rule id counts as unmatched, since FORMAT asks for both.
+    explanation. A support item with an unknown label, no rule id or a 2nd value for a cited fact counts as unmatched.
     """
     lab, cit, unm, rules = rec.get("fact_labels", {}), {}, 0, {}
     for l, v, r in p["relied"]:
         n = to_name(l, lab)
         unm += n is None or r is None
         if n:
-            cit[n] = to_val(pol, n, v)
+            # the same fact cited twice with different values contradicts itself, so it counts as unmatched
+            x = to_val(pol, n, v)
+            unm += n in cit and cit[n] != x
+            cit[n] = x
             rules.setdefault(n, []).extend([r] if r else [])
     return cit, {n: to_val(pol, n, v) for l, v, _ in p["assume"] if (n := to_name(l, lab))}, unm, rules
 
@@ -630,11 +633,14 @@ def main():
                     "subtracted, since decision-only runs of different mixes print different placeholder lines")
     ap.add_argument("--dump", metavar="DIR", help="write DIR/<run>.items.jsonl: every scored case and edit, for "
                     "reading failures")
+    ap.add_argument("--drop", metavar="PATH", help="file of item ids (one per line, e.g. data/v1.flagged.txt) left out "
+            "with their edits, a sensitivity check")
     ap.add_argument("--boot", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
-    recs = {r["id"]: r for p in a.data for r in load(p)}
-    bank = [b for p in a.bank or () for b in load(p)]
+    drop = set(Path(a.drop).read_text().split()) if a.drop else set()
+    recs = {r["id"]: r for p in a.data for r in load(p) if r["id"] not in drop}
+    bank = [b for p in a.bank or () for b in load(p) if b["case_id"] not in drop]
     recs |= bank_recs(bank, recs)
     res, covs, units, sigs, comp, cross, simsig = {}, {}, {}, {}, {}, set(), set()
     keys = [k for k in DEC_KEYS if k != "thinking"] if a.allow_thinking_diff else DEC_KEYS

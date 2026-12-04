@@ -73,6 +73,9 @@ evals() {
   echo "v1-e1-gemini $E runs/account-e1-s0.jsonl runs/account-e1-s1.jsonl runs/account-e1-s2.jsonl" \
     "runs/decision-e1-s0.jsonl runs/decision-e1-s1.jsonl runs/decision-e1-s2.jsonl --data data/v1.jsonl" \
     "--bank data/v1.bank.jsonl --compare decision --json $J/v1-e1-gemini.json"
+  # round 1 without the 67 flagged test items and their edits: a sensitivity check
+  echo "v1-noflag-gemini $E $(r runs/ account decision)--data data/v1.jsonl --bank data/v1.bank.jsonl" \
+    "--drop data/v1.flagged.txt --compare decision --json $J/v1-noflag-gemini.json"
   # extended test families: the new families alone, then pooled with the original ones (a+b runs and 2 banks, so
   # evaluate also prints the old-minus-new gain per mix)
   for fo in review-x:v1 dependent-x:dependent v1-x:v1 snap-x:snap mortgage-split-x:mortgage-split; do
@@ -161,6 +164,10 @@ evals() {
     "data/dependent-x.bank.jsonl --json $J/dependent-pool-base.json"
   echo "fmla-base $E runs/fmla-base-thinkoff.jsonl --data data/fmla.jsonl --bank data/fmla.bank.jsonl" \
     "--json $J/fmla-base.json"
+  # Claude Opus 5.5 zero-shot on the same held-out cases (infer.py on Anthropic's OpenAI-compatible endpoint)
+  echo "dependent-pool-opus $E runs/dependent-opus-zs.jsonl+runs/dependent-x-opus-zs.jsonl" \
+    "--data data/dependent.jsonl data/dependent-x.jsonl --json $J/dependent-pool-opus.json"
+  echo "fmla-opus $E runs/fmla-opus-zs.jsonl --data data/fmla.jsonl --json $J/fmla-opus.json"
   # the grid gains seed by seed, from the grid JSON tables above
   echo "grid-seeds $PY seeds.py $J"
 }
