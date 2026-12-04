@@ -36,17 +36,19 @@ frozen simulator predicts the model's answer after an edit to the case when it r
 place of another case's explanation. The simulator never sees the case.
 
 On invented rules, explanation training works. It matches the control on accuracy (0.976 vs 0.972), is the only one of
-the 2 that writes engine-valid explanations (0.773 vs 0.000), and raises simulatability gain by 9.9 points (95\% CI 6.6
+the 2 that writes engine-valid explanations (0.771 vs 0.000), and raises simulatability gain by 9.9 points (95\% CI 6.6
 to 13.1). The gain holds on an invented domain the model never trained on (+9.9) and needs the right reason, since
 swapping the cited facts for true but non-binding ones costs 7.9 points.
 
 On real rules we find no clear gain. On held-out mortgage rules it is +0.8 points [$-$3.6, 5.0], and our
 pre-registered test on IRS dependent rules fails: with the Gemini simulator the point estimate is negative for every
 training mix ($-$7.9 to $-$3.1). On the IRS test the model mostly stops responding to edits, and a predictor that
-always says ``unchanged'' beats the simulator. Real training data helps correctness, from a low base. In a 5-seed test that swaps 2 invented training
-domains for 2 real ones at matched rows and rule families, joint success (right decision with a valid explanation) on
-2 held-out real domains rises by 6.9 points (5.1 to 8.6), to 22.5\% and 13.4\%. For real-rule use, train on real
-rules, and do not read a simulatability result on invented rules as evidence about real ones.
+always says ``unchanged'' beats the simulator. Real training data helps correctness, from a low base. In a registered 5-seed test that swaps 2 invented
+training domains for 2 real ones at matched rows and rule families, joint success (right decision with a valid
+explanation) on 2 held-out real domains rises by 6.9 points (5.1 to 8.6), to 22.3\% and 13.4\%, from 2.4\% and 1.0\%
+untrained. A prompted Claude Opus 5.5 reaches about 35\% on the same cases while deciding nearly all of them right, so
+checkable reasons, not decisions, are the hard part. For real-rule use, train on real rules, and do not read a
+simulatability result on invented rules as evidence about real ones.
 \end{abstract}
 
 \section{Introduction}
@@ -147,7 +149,8 @@ their sources and simplifications are documented per domain.
 
 Case prose comes from Gemini with an extraction check that drops prose that distorts a fact. An audit found engine
 labels sound on all 205 checked ``cannot determine'' pairs and about 10\% of ``cannot determine'' prose lossy, so we
-drop 222 flagged items from the training rows. Test sets keep them (67 items in round 1). We split at 2 levels. Whole domains are held out (Table~\ref{tab:domains}), and inside a training domain we hold out whole rule families. A family is 1 set of 5--8 rule types, written out as several policies with different thresholds, so every test case falls under a policy the model never saw. Every
+drop 222 flagged items from the training rows. Test sets keep them (67 items in round 1). Leaving those items and their edits out moves the round 1 gain from 9.9
+to 10.3 points [6.9, 13.7] (eval \logname{v1-\allowbreak{}noflag-\allowbreak{}gemini}). We split at 2 levels. Whole domains are held out (Table~\ref{tab:domains}), and inside a training domain we hold out whole rule families. A family is 1 set of 5--8 rule types, written out as several policies with different thresholds, so every test case falls under a policy the model never saw. Every
 rule shape also appears in training, so permit, never trained on, tests transfer to new vocabulary.
 
 \begin{table}[t]
@@ -221,7 +224,7 @@ more 2-domain mixes) are reported descriptively in the decision log.
  & Expl. & Dec.-only & Base \\
 \midrule
 Accuracy & 0.976 & 0.972 & 0.627 \\
-Explanation validity & 0.773 & 0.000 & 0.067 \\
+Explanation validity & 0.771 & 0.000 & 0.067 \\
 Decision follows explanation & 0.968 & -- & 0.550 \\
 Simulatability gain & 0.115 & 0.016 & $-$0.008 \\
 Always-``unchanged'' baseline & 0.412 & 0.425 & 0.856 \\
@@ -235,14 +238,14 @@ Eval \logname{v1-\allowbreak{}gemini}.}
 
 Table~\ref{tab:r1} gives the first round, trained on grant, trial and review. Both trained conditions fix the base
 model's failures. Accuracy rises from 0.63 to 0.97 and ``cannot determine'' accuracy from 0 to 0.95, so accuracy comes
-from the shared data. The explanation loss adds validity (0.773 vs 0) and predictiveness. The paired gain is 9.9
+from the shared data. The explanation loss adds validity (0.771 vs 0) and predictiveness. The paired gain is 9.9
 points and is positive in each domain (+12.8 grant, +8.6 trial, +7.5 review, each interval clear of 0).
 
 The simulator is informed, not just misled less. Its accuracy is 0.684 with the model's own explanation, 0.569 with a
 shuffled one and 0.389 with none.
 
 \textbf{New vocabulary.} On permit, an invented domain never trained on, the paired gain is +9.9 [6.6, 12.9] with
-validity 43\% vs 0 and accuracy 93.0\% vs 94.6\% (eval \logname{permit-\allowbreak{}gemini}).
+validity 40\% vs 0 and accuracy 93.0\% vs 94.6\% (eval \logname{permit-\allowbreak{}gemini}).
 
 \textbf{The gain needs the right reason.} Decision-only models still print explanation lines as unlearned
 placeholders, so the paired gap partly compares well-formed with malformed text. The wrong-reason control removes
@@ -262,7 +265,7 @@ round 1 models. The IRS rows are the 3 mixes of the pre-registered grid. Evals
 \label{fig:gain}
 \end{figure}
 
-Figure~\ref{fig:gain} shows the gap. The same round 1 models reach validity 0.374 on held-out mortgage rules, and
+Figure~\ref{fig:gain} shows the gap. The same round 1 models reach validity 0.351 on held-out mortgage rules, and
 their gain is +0.8 points [$-$3.6, 5.0]. A prompted, untrained explanation ties it ($-$0.8 [$-$5.4, 3.6]).
 
 Training on a real domain helps that domain. A 2nd round that trains on mortgage in place of review moves the mortgage gain from
@@ -319,10 +322,10 @@ had never seen.
  & Invented & Real & Mixed \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{All 6 tests}} \\
-Explanation validity & 39.8 & 40.2 & \textbf{49.4} \\
+Explanation validity & 39.6 & 39.9 & \textbf{49.2} \\
 Accuracy & 78.2 & 79.8 & \textbf{87.1} \\
 \multicolumn{4}{@{}l}{\emph{3 real-rule tests}} \\
-Explanation validity & 18.9 & \textbf{44.1} & 39.7 \\
+Explanation validity & 18.9 & \textbf{43.9} & 39.7 \\
 Accuracy & 67.4 & 82.9 & \textbf{84.1} \\
 \bottomrule
 \end{tabular}
@@ -429,7 +432,7 @@ Both answers right & 63.1 & 69.1 & 66.1 & 73.1 \\
 \multicolumn{5}{@{}l}{\emph{Own $-$ wrong-reason, by original decision}} \\
 Decision right & +1.7 & +3.1 & +7.0 & +8.4 \\
 Decision wrong & +8.8 & +12.1 & +8.2 & +6.3 \\
-Valid, decision wrong & 3.5 & 5.0 & 1.7 & 4.0 \\
+Valid, decision wrong & 3.4 & 4.5 & 1.6 & 3.7 \\
 \multicolumn{5}{@{}l}{\emph{Cases that need ``cannot determine''}} \\
 Says ``cannot determine'' & 14.4 & 29.5 & 22.3 & 31.8 \\
 Says deny & 78.7 & 57.3 & 61.2 & 36.1 \\
@@ -452,7 +455,7 @@ says ``cannot determine'', and reaches 2.4\% [1.4, 3.7] and 1.0\% [0.4, 1.7] joi
 \textbf{How far is fine-tuning from a solver in the loop?} As a ceiling we ran the VERDICT-style pipeline on the
 same cases (post hoc, 1 run): Gemini 3.5 Flash-Lite reads the case and returns its facts as JSON, and our rule
 engine decides and writes the 4 lines. Joint success is 87.7\% [82.7, 91.4] on IRS dependents and 85.2\% [80.8,
-88.7] on FMLA, against 22.5\% and 13.4\% for R4. Decisions on complete cases are all right. Its misses are cases
+88.7] on FMLA, against 22.3\% and 13.4\% for R4. Decisions on complete cases are all right. Its misses are cases
 with a removed fact, where the extractor fills the fact in: it returns ``cannot determine'' on 71\% of the IRS
 cases that need it and 48\% on FMLA (R4: 30\% and 32\%). This is a ceiling and not a contest, since the engine
 holds the formalized rules and the generator kept only prose whose facts this same Gemini model re-extracts
@@ -460,24 +463,55 @@ correctly. It sizes the gap: fine-tuning alone reaches a sixth to a quarter of t
 rules it has not seen (evals \logname{dependent-\allowbreak{}pool-\allowbreak{}xe},
 \logname{fmla-\allowbreak{}xe}).
 
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{IRS dependents} & \multicolumn{2}{c}{FMLA} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+& Joint & Accuracy & Joint & Accuracy \\
+\midrule
+Untrained Qwen3.5-9B & 2.4 & 57.8 & 1.0 & 54.9 \\
+M (invented domains) & 14.2 & 64.1 & 7.8 & 68.4 \\
+R4 (real domains) & 22.3 & 71.3 & 13.4 & 74.4 \\
+Claude Opus 5.5, prompted & 34.5 & 95.1 & 34.7 & 87.2 \\
+Extract + rule engine & 87.7 & 95.6 & 85.2 & 92.2 \\
+\bottomrule
+\end{tabular}
+\caption{Joint success (right decision with a valid explanation) and accuracy on the 2 held-out real domains, in
+percent. M and R4 are means over 5 seeds. Evals
+\logname{arms-\allowbreak{}readout}, \logname{dependent-\allowbreak{}pool-\allowbreak{}\{base,\allowbreak{}opus,\allowbreak{}xe\}},
+\logname{fmla-\allowbreak{}\{base,\allowbreak{}opus,\allowbreak{}xe\}}.}
+\label{tab:compare}
+\end{table}
+
+\textbf{How does a prompted frontier model compare?} We gave Claude Opus 5.5 the same prompt and cases with no
+fine-tuning (post hoc, 1 run, no thinking). It decides 95.1\% of the IRS dependents cases and 87.2\% of the FMLA
+cases right, but only 37.9\% and 35.4\% of its explanations are valid, so joint success is 34.5\% [31.5, 37.3] and
+34.7\% [29.5, 39.3] (Table~\ref{tab:compare}). Decisions are not the bottleneck for a strong model. Citing the
+facts and rule clauses that actually decide the case is. R4 closes about 3/5 of the gap from the untrained model
+to Opus on IRS dependents and 2/5 on FMLA, with a 9B model and 3,600 rows. Some of Opus's invalid explanations may
+be format misses a few examples would fix, so this is a reference point and not a tuned baseline (evals
+\logname{dependent-\allowbreak{}pool-\allowbreak{}opus}, \logname{fmla-\allowbreak{}opus}).
+
 \textbf{Do invented rows help when added to real ones?} The arms test swaps domains, so it cannot say whether
 invented rows are useless or only worse than real ones. We registered a 2nd test before any of its runs: R4+I is
 R4's exact 3,600 rows plus M's 1,800 grant and trial rows, 5 seeds, same tests and endpoint. It shows no gain and the
-readout is inconclusive: joint success is 16.8\% against R4's 17.9\%, a difference of $-$1.2 points [$-$4.5, 2.1],
-which rules out a gain above 2.1 points and not a small loss. Accuracy is level ($-$0.8 [$-$3.2, 1.6]). R4+I trains
+readout is inconclusive: joint success is 16.7\% against R4's 17.9\%, a difference of $-$1.2 points [$-$4.5, 2.2],
+which rules out a gain above 2.2 points and not a small loss. Accuracy is level ($-$0.8 [$-$3.2, 1.6]). R4+I trains
 1.5 times the steps, so we also ran R4 for 3 epochs (3 seeds, exploratory), which sees the same number of rows. It
-reaches 16.8\% too (R4+I minus it $-$0.1 [$-$3.9, 3.8]), though it also repeats the real rows a 3rd time. On the
-mortgage and SNAP families both arms train on, R4+I is 1.7 points ahead of R4 [0.4, 2.9], and the 3-epoch control
+reaches 16.8\% (R4+I minus it $-$0.1 [$-$4.0, 3.8]), though it also repeats the real rows a 3rd time. On the
+mortgage and SNAP families both arms train on, R4+I is 1.7 points ahead of R4 [0.5, 2.8], and the 3-epoch control
 is too noisy to say whether rows or steps do that (evals
 \logname{r4i-\allowbreak{}readout},
 \logname{r4e3-\allowbreak{}readout},
 \logname{r4i-\allowbreak{}secondary}). With little real data
 the picture may differ: adding grant and trial rows to a mortgage-only set (2,040 rows, 3 seeds) raises joint success
-on new mortgage families by 6.6 points [4.4, 8.7], at 2.9 times the steps and with no steps control (eval
+on new mortgage families by 6.6 points [4.4, 8.9], at 2.9 times the steps and with no steps control (eval
 \logname{mortgage-\allowbreak{}gemini}).
 
-Two limits apply. First, on the shared training domains the arms split. M is better on mortgage ($-$1.7 [$-$3.4,
-$-$0.1]) and R4 on SNAP (+2.6 [1.0, 4.3]), so invented rows may still help a real domain the model trains on. Own
+Two limits apply. First, on the shared training domains the arms split. M is better on mortgage ($-$1.8 [$-$3.4,
+$-$0.3]) and R4 on SNAP (+2.7 [0.9, 4.5]), so invented rows may still help a real domain the model trains on. Own
 minus wrong-reason does not differ between arms ($-$0.4 [$-$1.9, 1.2], eval
 \logname{arms-\allowbreak{}secondary}). Second, ``real'' bundles several things. Medicaid and WIC
 share income and household tests with IRS dependents, R4 has 16\% more training tokens, and real program names are
@@ -505,7 +539,8 @@ tempting to report.
 
 \textbf{Invented rules are a good instrument and a poor proxy.} They give exact labels and no leakage, and they
 overstate what transfers. A result on invented rules needs a real-rule check before anyone relies on it. As training
-data they teach the format (9.3\% joint success on IRS dependents against 2.4\% untrained) and add nothing once 4
+data they teach the format (about 8\% joint success on IRS dependents against 2.4\% untrained, eval
+\logname{dependent-\allowbreak{}x-\allowbreak{}pool-\allowbreak{}grid-\allowbreak{}gemini}) and add nothing once 4
 real domains are trained.
 
 \textbf{Limits.} We use 1 schema and 1 model size (9B). Outside the arms tests, intervals resample rule

@@ -139,8 +139,8 @@
     legend style={draw=none, fill=none, font=\scriptsize\sffamily, text=ink, at={(0.5,1.02)}, anchor=south,
       legend columns=2, /tikz/every even column/.append style={column sep=8pt}},
     legend image code/.code={\draw[##1, draw=none] (0cm,-0.08cm) rectangle (0.22cm,0.14cm);}]
-  \addplot[draw=none, fill=inv] coordinates {(IRS dependents,14.4) (FMLA leave,7.8)};
-  \addplot[draw=none, fill=real] coordinates {(IRS dependents,22.5) (FMLA leave,13.4)};
+  \addplot[draw=none, fill=inv] coordinates {(IRS dependents,14.2) (FMLA leave,7.8)};
+  \addplot[draw=none, fill=real] coordinates {(IRS dependents,22.3) (FMLA leave,13.4)};
   \legend{2 invented + 2 real domains, 4 real domains}
 \end{axis}
 \end{tikzpicture}}
@@ -272,7 +272,7 @@
     seed/.style={circle, draw=white, line width=0.4pt, fill=ink, inner sep=0pt, minimum size=3.4pt}]
   \def\w{3.7}
   \foreach \xo/\ttl/\a/\b/\c/\dl/\ms/\rs/\mx/\rx/\bx in {
-      5.5/IRS dependents/2.4/14.4/22.5/{+8.1\\{}[3.4, 12.8]}/{14.7,13.3,15.0,15.9,12.9}/{24.2,16.5,26.2,21.1,24.6}/0.55/0.91/1.21,
+      5.5/IRS dependents/2.4/14.2/22.3/{+8.1\\{}[3.4, 12.8]}/{14.6,13.0,15.0,15.9,12.6}/{24.2,16.2,25.7,21.0,24.6}/0.55/0.91/1.21,
       11.75/FMLA leave/1.0/7.8/13.4/{+5.6\\{}[3.1, 8.1]}/{5.6,9.0,9.4,6.1,8.7}/{13.1,16.1,12.4,12.0,13.3}/0.35/0.58/0.87}{
     \foreach \t/\l in {0/0, 0.3333/10, 0.6667/20, 1/30\%}{
       \draw[draw=rule!60, line width=0.5pt] (\xo+\w*\t,0.35) -- (\xo+\w*\t,-1.55);
