@@ -741,8 +741,8 @@ def main():
     seeds = {}
     for gname, cs in sg.items():
         seeds[gname] = {"seeds": cs, "metrics": defaultdict(dict)}
-        for gk in {gk for c in cs for gk in res[c]}:
-            for m in {m for c in cs for m in res[c].get(gk, {})}:
+        for gk in sorted({gk for c in cs for gk in res[c]}):
+            for m in sorted({m for c in cs for m in res[c].get(gk, {})}):
                 xs = [res[c][gk][m]["mean"] for c in cs if res[c].get(gk, {}).get(m, {}).get("mean") is not None]
                 if xs:
                     seeds[gname]["metrics"][gk][m] = {"mean": float(np.mean(xs)), "min": min(xs), "max": max(xs),
@@ -755,7 +755,7 @@ def main():
         if r == c or r not in res:
             continue
         paired[f"{c} - {r}"] = defaultdict(dict)
-        for m in set(units[c]) & set(units[r]):
+        for m in sorted(set(units[c]) & set(units[r])):
             ref = {u[5]: u for u in units[r][m]}
             pu = [(u[0] - ref[u[5]][0],) + u[1:] for u in units[c][m] if u[5] in ref]
             pool[" - ".join(re.sub(r"-s\d+$", "", x) for x in (c, r)) + " (seeds pooled)"][m] += pu
