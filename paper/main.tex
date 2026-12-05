@@ -469,19 +469,19 @@ rules it has not seen (evals \logname{dependent-\allowbreak{}pool-\allowbreak{}x
 \toprule
 & \multicolumn{2}{c}{IRS dependents} & \multicolumn{2}{c}{FMLA} \\
 \cmidrule(lr){2-3}\cmidrule(l){4-5}
-& Joint & Accuracy & Joint & Accuracy \\
+& Joint & Acc. & Joint & Acc. \\
 \midrule
-Untrained Qwen3.5-9B & 2.4 & 57.8 & 1.0 & 54.9 \\
-M (invented domains) & 14.2 & 64.1 & 7.8 & 68.4 \\
-R4 (real domains) & 22.3 & 71.3 & 13.4 & 74.4 \\
-Claude Opus 5.5, prompted & 34.5 & 95.1 & 34.7 & 87.2 \\
-Extract + rule engine & 87.7 & 95.6 & 85.2 & 92.2 \\
+Untrained & 2.4 & 57.8 & 1.0 & 54.9 \\
+M (invented) & 14.2 & 64.1 & 7.8 & 68.4 \\
+R4 (real) & 22.3 & 71.3 & 13.4 & 74.4 \\
+Opus 5.5, prompted & 34.5 & 95.1 & 34.7 & 87.2 \\
+Extract + engine & 87.7 & 95.6 & 85.2 & 92.2 \\
 \bottomrule
 \end{tabular}
 \caption{Joint success (right decision with a valid explanation) and accuracy on the 2 held-out real domains, in
-percent. M and R4 are means over 5 seeds. Evals
-\logname{arms-\allowbreak{}readout}, \logname{dependent-\allowbreak{}pool-\allowbreak{}\{base,\allowbreak{}opus,\allowbreak{}xe\}},
-\logname{fmla-\allowbreak{}\{base,\allowbreak{}opus,\allowbreak{}xe\}}.}
+percent. Untrained is Qwen3.5-9B with no fine-tuning. M and R4 are means over 5 seeds. Evals
+\logname{arms-\allowbreak{}readout} and
+\logname{\{dependent-\allowbreak{}pool,\allowbreak{}fmla\}-\allowbreak{}\{base,\allowbreak{}opus,\allowbreak{}xe\}}.}
 \label{tab:compare}
 \end{table}
 
