@@ -108,7 +108,8 @@ class Policy:
             self.cons["+" + r.id] = (r.holds, r.all_refs)
             self.cons["-" + r.id] = (lambda f, r=r: not r.holds(f), r.all_refs)
             self.cons["c" + r.id] = (r.fc, r.refs)
-        self.cache, self.used, self.limit = {}, 0, None
+        # cache: every search result, free to clear between searches. memo: sufficient_sets per fact dict, kept
+        self.cache, self.memo, self.used, self.limit = {}, {}, 0, None
         if len(self.referenced()) > MAX_FACTS:
             raise ValueError(f"policy reads {len(self.referenced())} facts, max {MAX_FACTS}")
 
@@ -311,19 +312,29 @@ def sufficient_sets(pol, facts):
     Returns every subset-minimal set of known source facts (stated plus defaulted) that alone forces the decision,
     in schema order, smallest first, [] for "cannot determine". Raises Timeout over budget.
     """
-    known, _ = known_facts(pol, facts)
-    dec = decide(pol, facts)["decision"]
-    if dec == "cannot determine":
-        return []
-    cand = [n for n in pol.referenced() if n in known]
-    found = []
-    for k in range(len(cand) + 1):
-        for sub in itertools.combinations(cand, k):
-            s = set(sub)
-            if any(f <= s for f in found):
-                continue
-            if possible(pol, {n: known[n] for n in sub}) == {dec}:
-                found.append(s)
+    # pol.memo keeps an outermost default-budget search's sets with the steps they took, or its timeout, after
+    # pol.cache is cleared: a hit is charged those steps or the whole budget, and any other call searches as before
+    key, top = fkey(facts), pol.limit - pol.used == BUDGET
+    res, used = pol.memo.get(key, (None, None)) if top else (None, None)
+    if used is not None:
+        tick(pol, used)
+        return [list(x) for x in res]
+    s0 = pol.used
+    try:
+        known, _ = known_facts(pol, facts)
+        dec, found = decide(pol, facts)["decision"], []
+        cand = [n for n in pol.referenced() if n in known] if dec != "cannot determine" else None
+        for k in range(len(cand) + 1) if cand is not None else ():
+            for sub in itertools.combinations(cand, k):
+                s = set(sub)
+                if any(f <= s for f in found):
+                    continue
+                if possible(pol, {n: known[n] for n in sub}) == {dec}:
+                    found.append(s)
+    except Timeout:
+        pol.memo |= {key: (None, BUDGET + 1)} if top else {}
+        raise
+    pol.memo |= {key: (tuple(tuple(n for n in pol.order if n in s) for s in found), pol.used - s0)} if top else {}
     return [[n for n in pol.order if n in s] for s in found]
 
 

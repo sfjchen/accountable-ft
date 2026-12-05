@@ -202,6 +202,33 @@ def test_acceptance():
                                                                               budget=1000)
 
 
+def test_sufficient_sets_memo(monkeypatch):
+    """
+    Checks that sufficient_sets after pol.cache is cleared returns the sets, step count and timeouts of a cold
+    policy, at the default budget, 1 step under the cost and with a nondefault budget, and that its lists are copies.
+    """
+    mk = lambda: pol({x: BOOL for x in "abcd"}, "a or b", "c or d")
+    p, f = mk(), {x: True for x in "abcd"}
+
+    def run(q, b):
+        """Returns (sets, steps) of 1 call on q with q's search cache cleared, sets "timeout" on a Timeout."""
+        q.cache.clear()
+        s0 = q.used
+        try:
+            return E.sufficient_sets(q, f, budget=b), q.used - s0
+        except E.Timeout:
+            return "timeout", None
+
+    want = run(mk(), E.BUDGET)
+    assert run(p, E.BUDGET) == run(p, E.BUDGET) == want and want[0] == [["a", "c"], ["a", "d"], ["b", "c"], ["b", "d"]]
+    E.sufficient_sets(p, f)[0].append("x")
+    assert run(p, E.BUDGET) == want
+    monkeypatch.setattr(E, "BUDGET", want[1] - 1)
+    for b in (want[1] - 1, want[1] - 1, want[1], want[1] - 2):
+        assert run(p, b) == run(mk(), b)
+    assert run(p, want[1] - 1)[0] == "timeout" and run(p, want[1]) == want
+
+
 def test_generated_policies_and_rendering():
     """Checks generated flips, invariant edits, aligned re-rendering, derived updates, policy_for and Gemini merges."""
     for dname in gen.DOMAINS:

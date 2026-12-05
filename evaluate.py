@@ -371,6 +371,10 @@ def score(recs, rows, aux, bank=(), dump=None):
                 ev["cite_r_nec"].append(len(set(cit) & nec) / len(nec))
         for m, vs in ev.items():
             add(m, np.mean(vs), rec, ok)
+        # the engine's search cache gains millions of entries per run but pays off mainly within 1 record, and the
+        # sufficient sets reused across runs stay in pol.memo
+        if (pl := POLS.get(rec["policy_id"])) is not None:
+            pl.cache.clear()
     for b in recs.values():
         if b["variant"] != "base" or b["id"] not in maj or b.get("intervention"):
             continue
