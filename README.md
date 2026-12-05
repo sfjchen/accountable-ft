@@ -12,12 +12,12 @@ What we built: Qwen3.5-9B fine-tuned on eligibility rules (4 invented domains, 6
 | Real rules never trained on (IRS dependents, planned in advance) | The gain is negative for every training mix (-7.9 to -3.1). The model changes its answer on 19% of the edits that should flip it |
 | Real vs invented training domains, 5 runs each | Right decision with a valid explanation on 2 unseen real domains: +6.9 points [5.1, 8.6], to 22.3% (IRS dependents) and 13.4% (FMLA leave) |
 | Invented rows added to the real ones | No gain: -1.2 points [-4.5, 2.2] |
-| Reference points on the same cases | Untrained model 2.4% and 1.0%. Prompted Claude Opus 5.5: 34.5% and 34.7%, at 95% and 87% accuracy. Gemini extracts the facts and the rule engine decides: 87.7% and 85.2% |
+| Reference points on the same cases | Untrained model 2.4% and 1.0%. Prompted Claude Opus 5.5: 34.5% and 34.7%, at 99% and 90% accuracy. Gemini extracts the facts and the rule engine decides: 87.7% and 85.2% |
 
 - Explanation training gives reasons that predict the model where the model has learned the rules.
 - A result on invented rules is not evidence about real ones.
 - For real rules, train on real rules. Fine-tuning alone still reaches a sixth to a quarter of a solver pipeline.
-- A prompted frontier model decides almost every case right but cites a valid reason on about a third, so checkable reasons are the hard part.
+- Prompted zero-shot, Claude Opus 5.5 decides 90-99% of cases right but cites a valid reason on about a third, mostly missing the derived fact our format cites for a denial.
 
 Evals (labels from `bash score.sh list`), in row order: `v1-gemini`, `dependent-grid-gemini` and `dependent-errors`, `arms-readout`, `r4i-readout`, `dependent-pool-base`, `fmla-base`, `dependent-pool-opus`, `fmla-opus`, `dependent-pool-xe`, `fmla-xe`. Every other result, control and limit is in the paper and [DECISIONS.md](DECISIONS.md).
 
