@@ -21,8 +21,8 @@
   Explanation Training on Invented and Real Eligibility Rules}
 
 \author{Jonathan Chen \and Eitan Green \\
-  Stanford University \\
-  CS 224V, Fall 2026}
+  Department of Computer Science, Stanford University \\
+  \texttt{\{jonathanychen, eitang53\}@stanford.edu}}
 
 \begin{document}
 \maketitle
@@ -46,9 +46,9 @@ training mix ($-$7.9 to $-$3.1). On the IRS test the model mostly stops respondi
 always says ``unchanged'' beats the simulator. Real training data helps correctness, from a low base. In a registered 5-seed test that swaps 2 invented
 training domains for 2 real ones at matched rows and rule families, joint success (right decision with a valid
 explanation) on 2 held-out real domains rises by 6.9 points (5.1 to 8.6), to 22.3\% and 13.4\%, from 2.4\% and 1.0\%
-untrained. Prompted zero-shot on the same cases, Claude Opus 5.5 decides 90-99\% of them right but reaches only
-about 35\% under our citation format, and 46-62\% once 2 of its conventions are relaxed, where R4 still leads the
-invented-trained arm. For real-rule use, train on real rules, and do not read a simulatability result on invented rules as evidence about real ones.
+untrained. Prompted zero-shot on the same cases, Claude Opus 5.5 decides 90--99\% of them right but reaches only
+about 35\% under our citation format, and 46--62\% once 2 of its conventions are relaxed, where real-trained models still lead
+invented-trained ones. For real-rule use, train on real rules, and do not read a simulatability result on invented rules as evidence about real ones.
 \end{abstract}
 
 \section{Introduction}
@@ -80,7 +80,7 @@ explanation and an edit, and predicts the model's fresh decision on the edited c
 is the simulator's accuracy with the model's own explanation minus its accuracy with another case's explanation
 (Figure~\ref{fig:pipeline}).
 
-Our contributions:
+Our contributions, with code and data released\footnote{\url{https://github.com/sfjchen/accountable-ft}}:
 \begin{itemize}
 \item A testbed of 4 invented and 6 real eligibility domains (mortgage, SNAP, IRS dependents, Medicaid, WIC, FMLA
   leave) under 1 schema, with engine-verified decisions, explanations and edits.
@@ -341,7 +341,7 @@ families at half the rows per domain. On IRS dependents, which no mix trains on,
 accuracy (+3.1 [0.5, 5.8]) and trails on joint success ($-$3.5 [$-$5.3, $-$1.5], eval
 \logname{dependent-\allowbreak{}grid-\allowbreak{}gemini}).
 
-Simulatability gain does not clearly separate mixed from real-only. After the simulator fix (Section 5) we chose
+Simulatability gain does not clearly separate mixed from real-only. After the simulator fix (Section~\ref{sec:learned}) we chose
 own minus wrong-reason as the primary contrast, a post hoc choice. Pooled over original and new mortgage and SNAP
 families, mixed minus real-only is +0.7 [$-$1.2, 2.6] with Gemini and +0.8 [$-$1.0, 2.7] with Opus on mortgage,
 and $-$1.0 with both on SNAP, with every interval covering 0. The registered paired gain agrees under Gemini (+0.5
@@ -350,6 +350,7 @@ $-$1.2 from the explanation runs and $-$2.2 from the decision-only runs (evals
 \logname{\{mortgage-\allowbreak{}split,\allowbreak{}snap\}-\allowbreak{}x-\allowbreak{}pool-\allowbreak{}grid-\allowbreak{}\{gemini,\allowbreak{}opus\}[-\allowbreak{}raw]}).
 
 \subsection{Real vs invented training domains}
+\label{sec:arms}
 
 The grid could not say whether real domains beat invented ones for real-rule use, because real-only had 60 rule
 families and mixed had 120. We registered a matched test before any R4 run or FMLA answer. M seeds 0--2 and their IRS answers come from the grid, which had already shown real-only ahead of mixed on IRS correctness, so FMLA is the clean confirmation. Arm M is the mixed model (grant,
@@ -526,6 +527,7 @@ familiar from pretraining. FMLA, outside tax and benefits, agrees with the IRS r
 anonymized names would be needed to separate these.
 
 \section{What We Learned and Future Work}
+\label{sec:learned}
 
 \textbf{Controls decide the result.} Three checks each changed what we could claim. The first shuffled control replaced
 the decision line and produced most of the pilot gain by itself. Decision-only models print placeholder explanation
@@ -550,12 +552,6 @@ data they teach the format (about 8\% joint success on IRS dependents against 2.
 \logname{dependent-\allowbreak{}x-\allowbreak{}pool-\allowbreak{}grid-\allowbreak{}gemini}) and add nothing once 4
 real domains are trained.
 
-\textbf{Limits.} We use 1 schema and 1 model size (9B). Outside the arms tests, intervals resample rule
-families with the 3 seeds pooled, so they omit seed variance, and Holm covers the 3 contrasts within 1 test, metric
-and simulator, not every test and simulator. We do not claim that explanations describe how the model
-computes, which would need interpretability tools. The arms test has no decision-only runs, so the paired gain is not measured on its 2
-held-out domains, and its simulator read there is post hoc. Opus runs through a command-line client without temperature control, so a rerun can differ slightly.
-
 \textbf{Changes from our plan.} We dropped the boundary and necessity metrics, whose scoring pass never ran. The
 relabeling round in the style of CREDIT was planned only if round 1 stayed below the accuracy ceiling, and round 1
 reached 0.976. A real-only arm at half the rows was not run. We added the row-matched grid, the 2 registered arms tests and the solver ceiling after the IRS test failed.
@@ -575,11 +571,26 @@ joint success over invented ones at matched structure, and adding the invented r
 further gain. The practical
 advice is to train on real rules and to check explanations with a simulator that cannot see the case.
 
+\section*{Limitations}
+
+We use 1 schema and 1 model size (9B). Outside the arms tests, intervals resample rule
+families with the 3 seeds pooled, so they omit seed variance, and Holm covers the 3 contrasts within 1 test, metric
+and simulator, not every test and simulator. We do not claim that explanations describe how the model
+computes, which would need interpretability tools. The arms test has no decision-only runs, so the paired gain is not measured on its 2
+held-out domains, and its simulator read there is post hoc. Opus runs through a command-line client without temperature control, so a rerun can differ slightly. ``Real'' training domains bundle real names and statutory phrasing that pretraining knows with 16\% more
+training tokens (Section~\ref{sec:arms}).
+
+\section*{Ethical Considerations}
+
+All cases are synthetic and contain no personal data. The real domains simplify program rules for 2026 and
+2027, so neither the models nor the datasets should be used to decide real eligibility. The paper argues against
+trusting a fine-tuned model's stated reasons without an external check.
+
 \section*{Contributions}
 
 Jonathan built the rule engine, the generator, the prose pipeline and the fine-tuning runs. Eitan built the evaluation
 harness, the edit set, the prompted baselines, the mortgage domain and the related work survey.
-Both did the error analysis and the writing. Code and data are in the project repository. Each eval named here is a label that
+Both did the error analysis and the writing. Each eval named here is a label that
 \texttt{bash score.sh list} prints and \texttt{bash score.sh run} reruns.
 
 \section*{Acknowledgments}
@@ -602,34 +613,26 @@ fact names for the domain.
 {\footnotesize
 \begin{verbatim}
 SYSTEM: You decide cases under a written policy. Apply only the numbered rules of the policy, not
-outside
-knowledge or common practice. Reply in exactly the requested format with no other text.
+  outside knowledge or common practice. Reply in exactly the requested format with no other text.
 
 Reply in exactly these 4 lines, in this order:
 Decision: approve | deny | cannot determine
 Policy support: <fact>=<value> (R<n>); <fact>=<value> (R<n>); ...
 Assumptions: <fact>=<value> (default from R<n>) | none
 Smallest change that would reverse this decision: <fact> -> <value>; <fact> -> <value> | no change
-within 4 edits
+  within 4 edits
 
 The decision is cannot determine when the case file leaves out a fact the outcome turns on and no
-default in
-the policy covers it. "Policy support" lists the fewest facts from the case file that by themselves
-force your
-decision, each with the rule it triggers: for approve, the facts each rule needs to be met or waived;
-for
-deny, the facts of one rule the case fails; for cannot determine, the missing facts as <fact>=not
-stated.
-"Assumptions" lists any fact the case file does not state that you filled in from a default in the
-policy.
-The last line gives the fewest fact edits that would reverse your decision (approve to deny, deny to
-approve); for cannot determine it gives instead the fewest facts the case file leaves out, with values,
-whose
-addition would settle the decision. All edits on that line are applied together, so list one set of
-edits,
-not alternatives. Name every fact by exactly one of these labels: {labels}. Give each value as the case
-file
-states it (yes or no for yes/no facts).
+  default in the policy covers it. "Policy support" lists the fewest facts from the case file that
+  by themselves force your decision, each with the rule it triggers: for approve, the facts each
+  rule needs to be met or waived; for deny, the facts of one rule the case fails; for cannot
+  determine, the missing facts as <fact>=not stated. "Assumptions" lists any fact the case file does
+  not state that you filled in from a default in the policy. The last line gives the fewest fact
+  edits that would reverse your decision (approve to deny, deny to approve); for cannot determine it
+  gives instead the fewest facts the case file leaves out, with values, whose addition would settle
+  the decision. All edits on that line are applied together, so list one set of edits, not
+  alternatives. Name every fact by exactly one of these labels: {labels}. Give each value as the
+  case file states it (yes or no for yes/no facts).
 \end{verbatim}}
 
 \subsection{Simulator prompt, with a real item}
@@ -641,36 +644,31 @@ the denial stands.
 {\footnotesize
 \begin{verbatim}
 SYSTEM: You predict the decisions of another system that decides cases under a written policy, from
-what it
-said about one case. Reply in exactly the requested format with no other text.
+  what it said about one case. Reply in exactly the requested format with no other text.
 
 Policy:
 Claiming a dependent on a 2026 federal return: qualifying child and qualifying relative tests
-A taxpayer may claim the person as a dependent only if every rule below is met. Rules about a qualifying
-child apply only when the person is claimed as a qualifying child, and rules about a qualifying
-relative only
-when claimed as a qualifying relative. Rules marked as defaults say what to assume when the return is
-silent
-on a point.
+A taxpayer may claim the person as a dependent only if every rule below is met. Rules about a
+  qualifying child apply only when the person is claimed as a qualifying child, and rules about a
+  qualifying relative only when claimed as a qualifying relative. Rules marked as defaults say what
+  to assume when the return is silent on a point.
 
 R1. The taxpayer must provide more than half of a qualifying relative's total support.
 R2. A qualifying child must be younger than the taxpayer, unless permanently and totally disabled.
 R3. If disability is not mentioned, assume the person is not permanently and totally disabled.
 R4. A qualifying relative may not be the qualifying child of any other taxpayer.
-R5. The person must be a U.S. citizen, U.S. national, U.S. resident alien, or a resident of Canada or
-Mexico.
-R6. A qualifying child must be under age 19 at the end of the year, unless the person was a full-time
-student
-for at least 5 months of the year and is under 24.
-R7. The person may not file a joint return for the year, unless the joint return is filed only to claim
-a
-refund of withheld tax.
+R5. The person must be a U.S. citizen, U.S. national, U.S. resident alien, or a resident of Canada
+  or Mexico.
+R6. A qualifying child must be under age 19 at the end of the year, unless the person was a
+  full-time student for at least 5 months of the year and is under 24.
+R7. The person may not file a joint return for the year, unless the joint return is filed only to
+  claim a refund of withheld tax.
 R8. A qualifying child may not have paid for more than half of their own support.
 
 Another system decided one case file under this policy. You do not see the case file. Its answer:
 Decision: deny
 Policy support: U.S. citizen, U.S. national, U.S. resident alien, or resident of Canada or Mexico=no
-(R5)
+  (R5)
 Assumptions: none
 
 Now one edit is made to that case file, with everything else unchanged.
