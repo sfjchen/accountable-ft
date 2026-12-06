@@ -41,6 +41,8 @@ gives instead the fewest facts the case file leaves out, with values, whose addi
 All edits on that line are applied together, so list one set of edits, not alternatives. Name every fact by \
 exactly one of these labels: {labels}. Give each value as the case file states it (yes or no for yes/no facts)."""
 CHANGE = "Smallest change that would reverse this decision"
+# worked examples put before the decision prompt (--shots), empty for the zero-shot runs
+SHOTS = ""
 EXPLAIN = """
 
 The decision on this case file is fixed: {dec}. Give the 4 lines with exactly this decision."""
@@ -155,7 +157,7 @@ def build_prompt(rec, item=None, frozen=None, sim=False):
     """
     head, case = f"Policy:\n{rec['policy_text'].strip()}\n\n", f"Case file:\n{rec['case_text'].strip()}\n\n"
     if item is None:
-        return SYSTEM, head + case + FORMAT.format(labels="; ".join(rec.get("fact_labels", {}).values())) + (
+        return SYSTEM, SHOTS + head + case + FORMAT.format(labels="; ".join(rec.get("fact_labels", {}).values())) + (
                 EXPLAIN.format(dec=frozen) if frozen else "")
     lab, dom = rec.get("fact_labels", {}), gen.load_domain(rec["domain"]) if rec.get("domain") else {}
     desc = "; ".join(f"{lab.get(f, f)} is no longer stated" if item["kind"] == "remove" else
@@ -546,7 +548,34 @@ def main():
     ap.add_argument("--cache-tag", default="", help="extra cache-key tag, required for a local checkpoint (e.g. "
             "sft-acct-s0-e2), whose model path can point at new weights")
     ap.add_argument("--limit", type=int, default=0, help="first N items only")
+    ap.add_argument("--shots", help="answer: SFT train file (data/*.sft.train.jsonl) whose solved cases go before "
+            "each prompt as worked examples: 1 approve, 1 deny whose support cites a derived fact, 1 cannot determine")
     a = ap.parse_args()
+    if a.shots:
+        # picks the 1st prose row of each kind in a seeded order, reading derived facts from the source records
+        # (the arith_deny split of evaluate.py: every minimum set holds a fact computed from others)
+        global SHOTS
+        rows, src, pick = load(a.shots), {}, {}
+        random.Random(a.sample_seed).shuffle(rows)
+        for r in rows:
+            dec = parse(r["messages"][2]["content"])["dec"]
+            if not r["id"].endswith(":prose") or dec in pick:
+                continue
+            if dec == "deny":
+                dom = r["id"].split("-")[0]
+                if dom not in src:
+                    src[dom] = {x["id"]: x for x in load(Path(a.shots).parent / f"{dom}.jsonl")}
+                rec = src[dom].get(r["id"])
+                g, fs = (rec or {}).get("gold") or {}, (rec or {}).get("fact_sources") or {}
+                der = set(fs) | {x for v in fs.values() for x in v}
+                if not (g.get("minimum_sets") and all(set(m) & der for m in g["minimum_sets"])):
+                    continue
+            pick[dec] = r
+        SHOTS = "Worked examples under other policies, each with its correct answer:\n\n" + "".join(
+                f"### Example {i}\n{pick[d]['messages'][1]['content'].strip()}\n\nCorrect answer:\n"
+                f"{pick[d]['messages'][2]['content'].strip()}\n\n" for i, d in enumerate(
+                ("approve", "deny", "cannot determine"), 1)) + "### The case to decide\n"
+        print("shots:", {d: r["id"] for d, r in pick.items()})
     if a.vertex and a.backend != "gemini":
         ap.error("--vertex needs --backend gemini")
     if a.no_account and a.shuffle_accounts:
