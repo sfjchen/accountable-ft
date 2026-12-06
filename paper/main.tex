@@ -47,8 +47,8 @@ always says ``unchanged'' beats the simulator. Real training data helps correctn
 training domains for 2 real ones at matched rows and rule families, joint success (right decision with a valid
 explanation) on 2 held-out real domains rises by 6.9 points (5.1 to 8.6), to 22.3\% and 13.4\%, from 2.4\% and 1.0\%
 untrained. Prompted zero-shot on the same cases, Claude Opus 5.5 decides 90-99\% of them right but reaches only
-about 35\%, since it rarely cites the derived fact that decides a denial in our format. For real-rule use, train on real rules, and do not read a
-simulatability result on invented rules as evidence about real ones.
+about 35\% under our citation format, and 46-62\% once 2 of its conventions are relaxed, where R4 still leads the
+invented-trained arm. For real-rule use, train on real rules, and do not read a simulatability result on invented rules as evidence about real ones.
 \end{abstract}
 
 \section{Introduction}
@@ -488,13 +488,18 @@ percent. Untrained is Qwen3.5-9B with no fine-tuning. M and R4 are means over 5 
 \textbf{How does a prompted frontier model compare?} We gave Claude Opus 5.5 the same prompt and cases with no
 fine-tuning (post hoc, 1 run, no thinking, 2,048 output tokens). Its accuracy is 99.1\% on IRS dependents and
 89.5\% on FMLA, but only 37.9\% and 35.4\% of its explanations are valid, so joint success is 34.5\% [31.5, 37.3]
-and 34.7\% [29.5, 39.2] (Table~\ref{tab:compare}). Its answers parse and cite rule ids. The misses concentrate on
-denials whose deciding rule reads a derived value, such as a support share or a count of weeks: 7\% and 9\% of
-those explanations are valid, against 51\% and 80\% on other denials. Our format cites that derived fact, a
-convention R4 learned in training and Opus was never shown, so this is a zero-shot reference point and not a tuned
-baseline. R4 closes about 3/5 of the gap from the untrained model to Opus on IRS dependents and 2/5 on FMLA, with a
-9B model and 3,600 rows (evals
-\logname{dependent-\allowbreak{}pool-\allowbreak{}opus}, \logname{fmla-\allowbreak{}opus}).
+and 34.7\% [29.5, 39.2] (Table~\ref{tab:compare}). Its answers parse and cite rule ids, and most invalid ones
+break 2 conventions of our format rather than the rules. On IRS dependents it leaves out the claim type (qualifying
+child or relative), a fact our engine needs to force the decision. On FMLA it paraphrases the policy's long wording
+of the leave reason, which our scorer does not map. We map such a paraphrase to the reason whose wording it shares most. We rescored every arm with those 2 conventions relaxed (post
+hoc): Opus rises to 62.5\% and 45.5\%, R4 to 26.5\% and 19.7\%, M to 21.1\% and 14.7\% (means over 5 seeds) and the untrained model to
+4.6\% and 3.9\%. R4 still leads M on both domains, by 5.4 and 5.0 points, while Opus pulls further ahead. Under the
+strict scorer R4 closes about 3/5 and 2/5 of the gap from the untrained model to Opus, under the relaxed one about
+2/5 on both. Showing Opus 3 solved R4 training cases in the prompt (post hoc, 50 and 40 sampled base cases) adds
+6.9 points of joint success [1.4, 12.8] on IRS dependents and $-$1.6 [$-$8.6, 5.2] on FMLA, and none of the
+examples shows either convention. This is a reference point and not a tuned baseline (evals
+\logname{\{dependent-\allowbreak{}pool,\allowbreak{}fmla\}-\allowbreak{}opus[-\allowbreak{}3shot]},
+\logname{\{dependent,\allowbreak{}fmla\}-\allowbreak{}lenient}).
 
 \textbf{Do invented rows help when added to real ones?} The arms test swaps domains, so it cannot say whether
 invented rows are useless or only worse than real ones. We registered a 2nd test before any of its runs: R4+I is

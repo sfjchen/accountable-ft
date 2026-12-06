@@ -17,15 +17,15 @@ What we built: Qwen3.5-9B fine-tuned on eligibility rules (4 invented domains, 6
 - Explanation training gives reasons that predict the model where the model has learned the rules.
 - A result on invented rules is not evidence about real ones.
 - For real rules, train on real rules. Fine-tuning alone still reaches a sixth to a quarter of a solver pipeline.
-- Prompted zero-shot, Claude Opus 5.5 decides 90-99% of cases right but cites a valid reason on about a third, mostly missing the derived fact our format cites for a denial.
+- Prompted zero-shot, Claude Opus 5.5 decides 90-99% of cases right but cites a valid reason on about a third, mostly by breaking 2 conventions of our format. Relaxing them lifts Opus to 46-62% and keeps R4 ahead of invented-trained M.
 
-Evals (labels from `bash score.sh list`), in row order: `v1-gemini`, `dependent-grid-gemini` and `dependent-errors`, `arms-readout`, `r4i-readout`, `dependent-pool-base`, `fmla-base`, `dependent-pool-opus`, `fmla-opus`, `dependent-pool-xe`, `fmla-xe`. Every other result, control and limit is in the paper and [DECISIONS.md](DECISIONS.md).
+Evals (labels from `bash score.sh list`), in row order: `v1-gemini`, `dependent-grid-gemini` and `dependent-errors`, `arms-readout`, `r4i-readout`, `dependent-pool-base`, `fmla-base`, `dependent-pool-opus`, `fmla-opus`, `dependent-lenient`, `fmla-lenient`, `dependent-pool-xe`, `fmla-xe`. Every other result, control and limit is in the paper and [DECISIONS.md](DECISIONS.md).
 
 ## Files
 
 - `engine.py` rule engine, `gen.py` data generator, `domains/` policies.
 - `infer.py` model runner and simulator passes, `evaluate.py` metrics and CIs, `train.py` LoRA SFT with the matched loss.
-- `cluster.sh`, `score.sh`, `sim.sh`, `resim.py` (simulator reruns) jobs, `errors.py`, `seeds.py` (grid gains seed by seed), `arms.py` (real vs invented readout) analyses, `extract.py` (extract-then-engine ceiling), `tests/test_all.py`.
+- `cluster.sh`, `score.sh`, `sim.sh`, `resim.py` (simulator reruns) jobs, `errors.py`, `lenient.py` (joint success with 2 citation conventions relaxed), `seeds.py` (grid gains seed by seed), `arms.py` (real vs invented readout) analyses, `extract.py` (extract-then-engine ceiling), `tests/test_all.py`.
 - `probe.py` (prior-conflict test files), `faith.py` (engine-scored faithfulness) and `analysis/` (Eitan's tables for them, which read the `data/*-pc.jsonl` files unzipped), the claim probes in DECISIONS.
 - `demo.py` replay of 1 committed case. `runs/` outputs, `data/` datasets. Commands in [OPS.md](OPS.md).
 - `paper/`: the paper (`main.pdf`), poster (`poster.pdf`), 1-minute video script, which is also our demo (`video.md`), and the results note for our mentor (`mentor.pdf`). Each builds with `tectonic <name>.tex` from `paper/`.

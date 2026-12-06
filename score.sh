@@ -168,6 +168,25 @@ evals() {
   echo "dependent-pool-opus $E runs/dependent-opus-zs.jsonl+runs/dependent-x-opus-zs.jsonl" \
     "--data data/dependent.jsonl data/dependent-x.jsonl --json $J/dependent-pool-opus.json"
   echo "fmla-opus $E runs/fmla-opus-zs.jsonl --data data/fmla.jsonl --json $J/fmla-opus.json"
+  # Opus with 3 solved R4 training cases in the prompt vs zero-shot, paired on a stratified sample of base cases
+  echo "dependent-pool-opus-3shot $E runs/dependent-opus-3shot-c25.jsonl+runs/dependent-x-opus-3shot-c25.jsonl" \
+    "runs/dependent-opus-zs-c25.jsonl+runs/dependent-x-opus-zs-c25.jsonl --data data/dependent.jsonl" \
+    "data/dependent-x.jsonl --compare dependent-opus-zs-c25 --json $J/dependent-pool-opus-3shot.json"
+  echo "fmla-opus-3shot $E runs/fmla-opus-3shot-c40.jsonl runs/fmla-opus-zs-c40.jsonl --data data/fmla.jsonl" \
+    "--compare fmla-opus-zs-c40 --json $J/fmla-opus-3shot.json"
+  # joint success with the IRS claim type and the FMLA leave reason wording relaxed (lenient.py)
+  for d in dependent:dep fmla:fmla; do
+    f=${d%%:*} k=${d##*:} g=
+    for a in base:base-thinkoff M:rm-mix-account-e2 R4:rm-r4-account-e2 Opus:opus-zs; do
+      x=${a##*:} r=
+      for s in $( [ "${x#rm-}" != "$x" ] && echo -s0 -s1 -s2 -s3 -s4 || echo "-"); do
+        s=${s#-}; s=${s:+-$s}
+        r+="${r:+,}runs/$f-$x$s.jsonl"; [ $f = dependent ] && r+="+runs/dependent-x-$x$s.jsonl"
+      done
+      g+=" ${a%%:*}=$r"
+    done
+    echo "$f-lenient $PY lenient.py $k$g"
+  done
   # the grid gains seed by seed, from the grid JSON tables above
   echo "grid-seeds $PY seeds.py $J"
 }

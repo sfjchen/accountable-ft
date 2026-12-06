@@ -1,0 +1,41 @@
+{
+ "git_sha": "dae6fb346df6eb66e7282157c7db6eb9917e591b",
+ "git_dirty": true,
+ "model": "claude-opus-5-5",
+ "backend": "openai",
+ "vertex": null,
+ "mode": "answer",
+ "no_account": false,
+ "shuffle_accounts": false,
+ "shuf_missing": null,
+ "wrong_missing": null,
+ "cases": 25,
+ "cache_tag": "",
+ "sample_seed": 0,
+ "decoding": {
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "top_k": 0,
+  "max_tokens": 2048,
+  "seed": 0,
+  "thinking": false
+ },
+ "n": 1,
+ "rows": 109,
+ "cached": 109,
+ "errors": 0,
+ "fresh_calls": 0,
+ "wall_s": 0.28,
+ "in_tokens": 240430,
+ "out_tokens": 69636,
+ "think_tokens": 0,
+ "finish": {
+  "stop": 109
+ },
+ "model_versions": [
+  "claude-opus-5-5"
+ ],
+ "mean_latency_s": 0.0,
+ "cost_usd_fresh": null,
+ "cost_usd_if_uncached": null
+}
