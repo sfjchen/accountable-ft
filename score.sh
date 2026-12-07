@@ -145,6 +145,8 @@ evals() {
       "$f-rm-mix $f-rm-real $f-rm-inv --json $J/$f-grid-gemini.json"
     echo "$f-faith $PY faith.py $R--data data/$f.jsonl --bank data/$f.bank.jsonl --json $J/$f-faith.json"
   done
+  # registered prior-conflict read: prior_follow per mix on the moved-threshold files, Holm over inv/real/mix
+  echo "e1-prior $PY analysis/e1_prior.py"
   # engine-scored faithfulness on every grid model, original and held-out test files
   for f in v1 mortgage-split snap dependent review-x; do
     p=; [ $f = v1 ] || p=$f-
