@@ -174,16 +174,16 @@ faithful when the answer changes when, and only when, the explanation says it sh
 invented, real or a mix, make a model's explanations faithful on real rules it has not seen.
 
 We fine-tune Qwen3.5-9B on eligibility cases whose labels, explanations and edits come from a rule engine, using 4
-invented and 6 real domains, and test on whole real domains that no training set includes. We score faithfulness with
-no LLM judge: with the engine, and with a frozen simulator that predicts the model's answer after an edit.
+invented and 6 real domains, and test on whole real domains that no training set includes. The engine checks every answer, and a frozen simulator scores faithfulness by predicting the model's answer
+after an edit.
 
-Faithfulness follows the training domains. On edits to facts the explanation cites, every training set scores 81--95\%
-on the domains it trained on and much less on real domains it did not (22--74\%). Explanation training makes decisions easier to predict
-on invented rules, but a pre-registered test of that edge on a held-out real domain fails. In a matched,
-pre-registered test, swapping invented training domains for real ones raises joint success, a right decision with an
-engine-valid explanation, by 6.9 points on held-out real domains (11.0\% to 17.9\%), and adding invented rows to real ones shows no
-detectable improvement. Invented rules are a clean instrument for teaching the explanation format, but our result on
-them did not carry over to real rules.
+Explanation training makes decisions easier to predict on invented rules, by 9.9 points over a decision-only control. A
+pre-registered test finds no such gain on a held-out real domain, whether the training rules are invented, real or
+mixed. Real training domains do improve correctness. In a matched, pre-registered test, swapping 2 invented training
+domains for 2 real ones raises joint success, a right decision with an engine-valid explanation, from 11.0\% to 17.9\% on
+held-out real domains (+6.9 points), and adding invented rows to real ones shows no detectable improvement. Answers to
+edited cases show the same limit: 81--95\% are right in domains a model trained on and 22--74\% in real domains it did not.
+An explanation result on invented rules needs a check on real ones before anyone relies on it.
 \end{abstract}
 
 \section{Introduction}
@@ -220,8 +220,8 @@ real ones, matched on rows, rule variety and training steps, and an add-on test 
 includes. A decision-only control, trained on the same cases with no loss on the explanation tokens, isolates what
 supervising the explanation adds.
 
-\textbf{2 scores with no LLM judge.} The engine checks whether the model's new answer after an edit to a fact its
-explanation cites matches what the explanation implies. A frozen simulator, an LLM we do not train, reads the
+\textbf{Correctness and faithfulness, scored apart.} The engine checks the decision and the explanation, on the
+original case and after an edit. Faithfulness needs a reader: a frozen simulator, an LLM we do not train, sees the
 policy, an edit and the model's first 3 lines (decision, policy support, assumptions), never the case, and predicts
 the model's new decision. Its
 accuracy with the model's own explanation minus its accuracy with another case's explanation is the simulatability
@@ -229,15 +229,16 @@ gain (Figure~\ref{fig:pipeline}).
 
 Our contributions:
 \begin{itemize}
-\item \textbf{Faithfulness follows the training domains.} Across 5 training sets of the same size, engine-scored
-  faithfulness is 81--95\% on domains a set trained on and 45--74\% on real domains it did not, and 22--50\% for every
-  set on a real domain none trained on (descriptive).
-\item \textbf{Explanation training's edge does not transfer.} On invented rules, explanation training raises
-  simulatability gain by 9.9 points over a decision-only control. A test of that edge on held-out real rules,
-  registered before the runs, fails for invented, real and mixed training, although the cited reasons still carry some information there.
+\item \textbf{The gain from explanation training does not transfer.} On invented rules, explanation training raises
+  simulatability gain by 9.9 points over a decision-only control. A test on a held-out real domain, registered before
+  the runs, finds no gain for invented, real or mixed training.
 \item \textbf{Real training domains beat invented ones on joint success}, a right decision with an engine-valid
-  explanation. In the registered swap test the edge is 6.9 points on 2 held-out real domains (11.0\% to
-  17.9\%), and the add-on test finds no detectable improvement from invented rows added to real ones. Post hoc, the cited reasons of both help a simulator about equally.
+  explanation: 17.9\% against 11.0\% on 2 held-out real domains in a registered swap test. Invented rows added to real
+  ones show no detectable improvement. Whether real training also makes explanations more predictive is unsettled: 1 post
+  hoc control shows no difference and the other favors real training.
+\item \textbf{Answers to edited cases are right mainly in trained domains.} Across 5 training sets of the same size,
+  81--95\% are right on domains a set trained on, 45--74\% on real domains only other sets trained on, and 22--50\% on a
+  real domain none trained on (descriptive).
 \item A testbed of 4 invented and 6 real eligibility domains (mortgage; SNAP, U.S. food aid; IRS rules for claiming a dependent; Medicaid; WIC, nutrition aid for
   mothers and young children; FMLA, unpaid job-protected leave) under 1 schema, with engine-verified decisions, explanations and edits.
 \end{itemize}
@@ -384,9 +385,9 @@ registered readouts not in the main text.
 
 We build up to the training-rules question in 4 steps. Explanation training works on invented rules
 (\S\ref{sec:inv}), and that result does not carry to held-out real rules (\S\ref{sec:real}). Across invented, real
-and mixed training sets, each single-kind set is best on its own kind of rule, and engine-scored faithfulness follows
-the domains trained on (\S\ref{sec:mix}). A matched test then shows that real training domains give higher joint
-success on held-out real domains than invented ones, while the simulator does not separate them (\S\ref{sec:arms}).
+and mixed training sets, each single-kind set is best on its own kind of rule, and answers to
+edited cases are right mainly in trained domains (\S\ref{sec:mix}). A matched test then shows that real training domains give higher joint
+success on held-out real domains than invented ones (\S\ref{sec:arms}).
 
 \subsection{Invented rules: explanations become predictive}
 \label{sec:inv}
@@ -468,7 +469,7 @@ for the other kind of dependent, and the model says ``cannot determine'' on 76 o
 (Appendix~\ref{app:why}). This fits training that teaches the format of an explanation but not the scope and
 exceptions of rules the model has never seen (post hoc).
 
-\subsection{Invented, real or mixed: faithfulness follows the training domains}
+\subsection{Invented, real or mixed: each set does best on its own domains}
 \label{sec:mix}
 
 Figure~\ref{fig:grid} compares the grid's 3 sets. Each single-kind set (invented-only, real-only) is best on its
@@ -487,10 +488,12 @@ trained on, with IRS dependents, which no set trained on. Eval \logname{grid-\al
 \label{fig:grid}
 \end{figure}
 
-\textbf{Faithfulness, scored by the engine.} The simulator asks whether a reader can predict the model. The engine
-asks a direct question about each edit: when the edit changes a fact the explanation cites, does the model's new
-answer equal the decision the engine derives from the cited facts with the edit applied? We score this
-\emph{engine faithfulness}, registered as descriptive, on the 3 grid sets and on 2 more training sets, registered
+\textbf{Answers after an edit.} The simulator asks whether a reader can predict the model. The engine asks whether the
+model gets the edited case right: when an edit changes a fact the explanation cites, does the new answer equal the
+decision the engine derives from the cited facts with the edit applied? The engine takes uncited facts at their true
+values, so that decision is the right answer in 15,362 of the 15,372 scored edits. We registered this score as engine
+faithfulness (descriptive) and read it as accuracy after an edit, not as separate evidence of faithfulness. We
+score it on the 3 grid sets and on 2 more training sets, registered
 before their runs, that each pair 1 invented with 1 real domain at the grid's 3,600 rows: grant + mortgage and trial
 + SNAP. Each of those 2 is the other's control, since each trains on 1 of the 2 real test domains.
 
@@ -508,7 +511,7 @@ Grant + mortgage & 82 & 64 & \textbf{94} & 45 & 22 \\
 Trial + SNAP & 82 & 63 & 72 & \textbf{85} & 44 \\
 \bottomrule
 \end{tabular}
-\caption{Engine faithfulness (\%) on edits to a fact the explanation cites, explanation-trained models, 3 seeds
+\caption{Right answers (\%) after an edit to a fact the explanation cites, explanation-trained models, 3 seeds
 pooled, descriptive. Bold = the training set includes the test domain. Every set has 3,600 rows: invented = grant +
 trial, real = mortgage + SNAP, mixed = all 4. Inv.\ = new rule families of grant, trial and review; Review = new
 review families, a domain no set trained on; IRS = IRS dependents, which no set trained on. 95\%
@@ -517,18 +520,16 @@ SNAP [33, 56] / [81, 89], IRS [14, 29] / [34, 53]. Evals \logname{<test>-\allowb
 \label{tab:faith}
 \end{table}
 
-Table~\ref{tab:faith} shows that faithfulness follows the training domain. Every set scores 81--95\% on test domains
+Table~\ref{tab:faith} shows that accuracy after an edit follows the training domain. Every set scores 81--95\% on test domains
 it trained on. On a real domain outside its training set it falls to 45--74\%, whether the set holds an invented
 domain or another real one. On the review domain, invented but never trained on, every set scores 63--68\%. On
 IRS dependents, which no set trained on, every set is low (22--50\%). Invented-only is among the lowest, real-only and
 mixed overlap (43\% [33, 51] and 50\% [42, 57]), and trial + SNAP is ahead of grant + mortgage with intervals apart.
 SNAP shares household and income facts with IRS dependents, which may explain it; we did not test this.
 
-The engine fills facts the explanation does not cite with their true values, so this score also credits right
-answers. 2 more readouts point the same way on IRS dependents. When an edit changes a cited fact, the answer moves
+2 more readouts point the same way on IRS dependents. When an edit changes a cited fact, the answer moves
 only 17\%, 37\% and 48\% of the time for invented-only, real-only and mixed. When a removed fact decides the case,
-they say ``cannot determine'' on 1\%, 7\% and 21\% of cases, against 75\%, 70\% and 84\% on the invented tests. On a
-real domain no set trained on, the models do not act on their own stated reasons.
+they say ``cannot determine'' on 1\%, 7\% and 21\% of cases, against 75\%, 70\% and 84\% on the invented tests. On a real domain no set trained on, the models often keep their answer when a fact they cite changes.
 
 \textbf{Stated rule or remembered rule?} We moved 1 threshold per real domain away from its real value, for example
 SNAP's asset limit from \$3,000 to \$4,500, and registered the prediction that real training would make the model
@@ -612,12 +613,12 @@ test how far the invented-rule result reaches.
 \section{Conclusion}
 
 We asked which training rules, invented, real or mixed, make a model's explanations faithful on real rules it has
-not seen. Faithfulness follows the domains in the training set: every set we trained is faithful on its own domains
-and less so on real domains outside it, and on a real domain none trained on all are low. Explanation training's edge
-on invented rules does not carry to held-out real rules. Real training domains beat invented ones on joint
-success (17.9\% vs 11.0\%), and adding invented rows to them shows no detectable improvement. Invented rules remain a clean instrument, but our
-result on them did not carry over to real rules. Train on real rules, and check explanations on held-out
-real rules with a score that does not trust the model.
+not seen. None of them did so reliably. Explanation training makes decisions easier to predict on invented rules, and
+that gain does not carry to the held-out real domain we registered. Real training domains improve something else: more
+right decisions with valid explanations on held-out real rules (17.9\% vs 11.0\%), with no detectable improvement from
+adding invented rows. These levels are low, and a solver pipeline with formalized rules reaches 85--88\%. Where rules can
+be formalized, use a solver. Where they cannot, train on real rules, and check correctness and faithfulness separately on
+real rules the model has not seen.
 
 \section*{Limitations}
 
@@ -625,9 +626,8 @@ We use 1 schema and 1 model size (9B). Outside the swap and add-on tests, interv
 seeds pooled, so they omit seed variance, and Holm covers the 3 contrasts within 1 test, metric and simulator, not
 every test and simulator. We do not claim that explanations describe how the model computes, which would need
 interpretability tools. The swap test has no decision-only runs, so the paired gain is not measured on its 2
-held-out domains, and its simulator read there is post hoc. We score faithfulness with our own rule engine rather
-than an SMT solver; it is exact for our schema and cross-checked by brute force. Engine faithfulness scores only
-edits to cited facts, credits right answers, has no untrained baseline, and rests on 3 runs. The grid's mixed set has twice the rule
+held-out domains, and its simulator read there is post hoc. We score correctness with our own rule engine rather than an SMT solver; it is exact for our schema and cross-checked by brute force. Accuracy after an edit covers only edits to cited
+facts, has no untrained baseline, and rests on 3 runs. The grid's mixed set has twice the rule
 families of each single-kind set at half the rows per domain, so rule variety and per-domain amount are not
 separated. ``Real'' bundles several things: Medicaid and WIC share income and household tests with IRS dependents, R4
 has 16\% more training tokens, and real program names are familiar from pretraining. On the shared training domains
@@ -798,7 +798,7 @@ Decision follows explanation & The engine's decision with the model's cited valu
 Simulatability gain & Simulator accuracy with the model's own explanation minus accuracy with a shuffled one. \\
 Gain over the control & Simulatability gain of the explanation-trained model minus that of the decision-only
   control, paired by seed (the registered score; ``paired gain''). \\
-Engine faithfulness & On edits that change a fact the explanation cites: the model's new decision equals the
+Accuracy after an edit & On edits that change a fact the explanation cites: the model's new decision equals the
   decision the engine derives from the cited facts and assumptions with the edit applied, other facts at their true
   values. \\
 Own minus wrong-reason & Simulator accuracy with the own explanation minus accuracy with an explanation of the same
@@ -849,7 +849,7 @@ less accurate on the original-rule controls (62.0\% vs 77.8\% and 78.5\%), so pa
 that happen to match the original threshold. Eval \logname{e1-\allowbreak{}prior}.
 
 The grid's registered paired gain on the held-out review domain also failed (+1.1, +4.5 and +2.5 points, every
-interval covering 0). For the 2-domain mixes we report only engine faithfulness, not their registered pairwise
+interval covering 0). For the 2-domain mixes we report only accuracy after an edit, not their registered pairwise
 readouts (10 pairs, corrected).
 
 Before training, on 150-case pilots, Gemini 3.5 Flash-Lite and Qwen3.5-9B reached 0.77 and 0.60 accuracy, both
