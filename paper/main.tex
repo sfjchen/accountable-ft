@@ -257,26 +257,30 @@ with another case's explanation.}
 
 \textbf{Invented and real rules.} \citet{sun2024beyond} tune models on synthetic rules (IRFT) and find
 that rule following transfers to their RuleBench benchmark, and that models do worse on counterfactual rules, a sign they lean on prior
-knowledge. It measures accuracy only. RuleArena \citep{zhou2024rulearena} finds confusion between similar real rules such as tax, and
+knowledge. They score accuracy only, and training on data from the test tasks helps more. On multi-hop questions,
+\citet{kabra2026learning} find that supervised fine-tuning on synthetic solutions does not transfer to real benchmarks
+while reinforcement learning does. RuleArena \citep{zhou2024rulearena} finds confusion between similar real rules such as tax, and
 \citet{yamin2025can} show that models fall back on priors when the context says otherwise. We therefore pair invented
-domains, where no prior exists, with real ones, and compare them as fine-tuning data matched in training rows, rule variety
-and training steps, for faithfulness as well as accuracy, on held-out real rules.
+domains, where no prior exists, with real ones. To our knowledge, no prior work compares invented and real rules as
+fine-tuning data for explanations as well as answers, matched in rows, rule variety and steps, on held-out real rules.
 
 \textbf{Accurate is not faithful on real rules.} \citet{sadhu2026verdict} edit the rule under a fixed case and find
 that compliance verdicts often do not move, and that prompting fixes did not reliably help. Across 15 tabular decision
-settings, models are often accurate while their stated reasons miss the factors that drive their predictions
-\citep{li2025evaluating}, and self-explanations on financial tasks only weakly match feature attributions
+settings, models can be accurate while their stated reasons miss the factors that drive their predictions
+\citep{li2025evaluating}, and self-explanations on financial tasks diverge from feature attributions
 \citep{almarri2025measuring}. In a synthetic compliance environment, visible rules and plausible rationales do not
 guarantee compliance \citep{luo2026regusim}. These works diagnose the problem. We test which training rules reduce it.
 
 \textbf{Simulatability as a faithfulness test.} \citet{chen2023do} define counterfactual simulatability, whether an
-explanation lets a reader predict the model's outputs on edited inputs, and find it low for GPT-4-class models. \citet{karvonen2026would} stress a no-uplift baseline, which we adopt as an always-``unchanged'' predictor. We score
-explanations the same way, add an engine that certifies each explanation and edit, and check our first comparison of
+explanation lets a reader predict the model's outputs on edited inputs, and find it low for GPT-4-class models. \citet{mayne2026positive} measure the simulator's gain from seeing the explanation, the basis of our score.
+\citet{karvonen2026would} find that interpretability tools add nothing over a predictor without them, so we also report
+one that reads no explanation and always says ``unchanged''. We add an engine that certifies each explanation and edit, and check our first comparison of
 training sets with a 2nd simulator from another model family.
 
 \textbf{Training for faithful explanations.} CREDIT \citep{zhou2026did}, \citet{hase2026counterfactual} and
-\citet{cheah2026training} train models toward explanations that track their own behavior, the last with weak
-transfer across interventions. That explanation training can make behavior easier to predict is established. Our
+\citet{cheah2026training} train models toward explanations that track their own behavior. That this can work is established, and each reports
+limited transfer: partial to new information types, none to cues that argue against an answer, and weak across
+interventions. Our
 targets come from a rule engine, not the model, and we ask where the effect holds: on invented rules, on real rules,
 and under which training mix. \citet{somov2026breaking} show that models can stay self-consistent while failing to
 update decisions after edits, so accuracy and faithfulness can move apart. Our decision-only control exists for this
@@ -432,7 +436,7 @@ explanation. Training on mortgage moves it to +7.4 [1.5, 13.1] (post hoc). To te
 trained on, we pre-registered the grid (\S\ref{sec:matched}, 18 runs), with the paired gain on IRS dependents as its
 main score.
 
-\begin{figure}[H]
+\begin{figure}[!ht]
 \centering
 \includegraphics[width=\columnwidth]{alt/out/mpl_gain.pdf}
 \caption{Paired simulatability gain, explanation minus decision-only, in points with 95\% CIs. Blue circles are invented-rule tests and orange squares real-rule tests. The top 3 rows are
@@ -453,7 +457,7 @@ guessing ``unchanged'' beats every simulator reading. Of 1,386 edits where the e
 decision changes on 263 (19\%), so a simulator that trusts the cited reason predicts a change that does not come. The
 cited reason still carries some information (own minus wrong-reason is positive for every set, post hoc).
 
-\begin{figure}[H]
+\begin{figure}[!ht]
 \centering
 \resizebox{\columnwidth}{!}{\figsim{real}{0.70}{0.73}{0.51}{0.79}{gain \textbf{$-$3}}}
 \caption{Simulator accuracy on the model's post-edit answer, IRS dependents (never trained on), mixed model: with the model's own explanation, another case's, and none. Its gain (own minus another case's) is $-$3; its paired
@@ -479,7 +483,7 @@ data-volume effect: every set has 3,600 rows and 266--270 distinct base cases, a
 mixed set has twice the rule families at half the rows per domain. The simulator does not clearly separate mixed from
 real-only on mortgage or SNAP (post hoc, intervals covering 0; Appendix~\ref{app:grid}).
 
-\begin{figure}[H]
+\begin{figure}[!ht]
 \centering
 \resizebox{\columnwidth}{!}{\figgrid}
 \caption{Row-matched grid, explanation-trained models, percent, means over 3 seeds. Tests: grant, trial, review,
@@ -535,8 +539,8 @@ they say ``cannot determine'' on 1\%, 7\% and 21\% of cases, against 75\%, 70\% 
 SNAP's asset limit from \$3,000 to \$4,500, and registered the prediction that real training would make the model
 follow the remembered threshold. It fails. On the moved rule, real-only and mixed models give the answer the
 original threshold implies on 22\% and 20\% of cases, invented-only on 36\% (real-only minus invented-only
-$-$13.8 points [$-$17.8, $-$9.9], Holm $p<0.001$). Within a trained domain the stated rule drives the answer, the
-property \citet{sadhu2026verdict} found missing in prompted compliance models. Part of invented-only's lead is lower
+$-$13.8 points [$-$17.8, $-$9.9], Holm $p<0.001$). Within a trained domain the answer mostly follows the stated rule, the
+sensitivity \citet{sadhu2026verdict} test in prompted compliance models. Part of invented-only's lead is lower
 accuracy, and on IRS dependents, which no set trained on, every set follows the original threshold on 40--48\% of
 cases (Appendix~\ref{app:grid}).
 
@@ -576,7 +580,10 @@ invented rows are useless or only worse than real ones. We registered the add-on
 is R4's exact 3,600 rows plus M's 1,800 grant and trial rows, 5 seeds, same tests and endpoint. The readout is
 inconclusive, with no detectable improvement: joint success is 16.7\% against R4's 17.9\% ($-$1.2 [$-$4.5, 2.2]), which
 rules out a gain above 2.2 points but not a small loss. Accuracy is level. A 3-epoch R4 run, set before any R4+I
-result to match R4+I's 1.5 times more steps, reaches 16.8\%.
+result to match R4+I's 1.5 times more steps, reaches 16.8\%. Invented rows may still help when real data is scarce. With
+mortgage as the only real training domain, adding grant and trial rows raises joint success on new mortgage families
+from 44.6\% to 51.2\% (+6.6 [4.4, 8.9]). That is post hoc, inside a trained domain, and at 2.9 times the steps with no
+steps control (Appendix~\ref{app:arms}).
 
 \textbf{Do real-trained explanations predict behavior better?} Post hoc, we ran the simulator on both arms' held-out
 answers. The cited reason carries information in both arms (own minus wrong-reason +5 to +8 points) with no
@@ -605,10 +612,11 @@ overstate what transfers. As training data they teach the format (7.8\% joint su
 2.4\% untrained) and add no detectable improvement once 4 real domains are trained. A result on invented rules needs a
 real-rule check before anyone relies on it.
 
-\textbf{Future work.} A token-matched real arm with anonymized program names would separate realness from
+\textbf{Future work.} Varying the number of real rows, with and without invented ones at matched steps, would test
+whether invented rules help when real data is scarce. A token-matched real arm with anonymized program names would separate realness from
 familiarity. Training on a rule's exceptions and scope directly, for example with counterfactual targets in the style
-of CREDIT \citep{zhou2026did}, targets the failure our error analysis found. A larger model and a 2nd schema would
-test how far the invented-rule result reaches.
+of CREDIT \citep{zhou2026did}, targets the failure our error analysis found. Reinforcement learning, a larger
+model and a 2nd schema would test how far our results reach.
 
 \section{Conclusion}
 
@@ -969,10 +977,9 @@ which favors the pipeline (evals \logname{\{dependent-\allowbreak{}pool,\allowbr
 \textbf{Add-on test details.} R4+I minus the 3-epoch R4 run is $-$0.1 [$-$4.0, 3.8], though that run also repeats the
 real rows a 3rd time. On the mortgage and SNAP families both arms train on, R4+I is 1.7 points ahead of R4 [0.5, 2.8],
 and the 3-epoch run is too noisy to say whether rows or steps do that. On those shared domains the swap-test arms
-split: M is better on mortgage ($-$1.8 [$-$3.4, $-$0.3]) and R4 on SNAP (+2.7 [0.9, 4.5]). With little real data the
-picture may differ: adding grant and trial rows to a mortgage-only set (2,040 rows, 3 seeds) raises joint success on
-new mortgage families by 6.6 points [4.4, 8.9] and accuracy from 91.3\% to 95.9\%, at 2.9 times the
-steps and with no steps control (post hoc, seen before we registered the add-on test). Evals
+split: M is better on mortgage ($-$1.8 [$-$3.4, $-$0.3]) and R4 on SNAP (+2.7 [0.9, 4.5]). The
+mortgage-only comparison adds grant and trial rows to 2,040 mortgage rows (3 seeds each). Accuracy also rises, from
+91.3\% to 95.9\%. We saw it before we registered the add-on test. Evals
 \logname{r4i-\allowbreak{}readout}, \logname{r4e3-\allowbreak{}readout}, \logname{r4i-\allowbreak{}secondary},
 \logname{arms-\allowbreak{}secondary}, \logname{mortgage-\allowbreak{}gemini}.
 
