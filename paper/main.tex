@@ -162,8 +162,7 @@
 
 \author{Jonathan Chen \and Eitan Green \\
   Department of Computer Science, Stanford University \\
-  \texttt{\{jonathanychen, eitang53\}@stanford.edu} \\
-  Code, data and demo: \url{https://github.com/sfjchen/accountable-ft}}
+  \texttt{\{jonathanychen, eitang53\}@stanford.edu}}
 
 \begin{document}
 \maketitle
@@ -182,9 +181,9 @@ Faithfulness follows the training domains. On edits to facts the explanation cit
 on the domains it trained on and much less on real domains it did not (22--74\%). Explanation training makes decisions easier to predict
 on invented rules, but a pre-registered test of that edge on a held-out real domain fails. In a matched,
 pre-registered test, swapping invented training domains for real ones raises joint success, a right decision with an
-engine-valid explanation, by 6.9 points on held-out real domains, and adding invented rows to real ones shows no
-detectable gain. Invented rules are a clean instrument for teaching the explanation format, but a result on them is
-not evidence about real rules.
+engine-valid explanation, by 6.9 points on held-out real domains (11.0\% to 17.9\%), and adding invented rows to real ones shows no
+detectable improvement. Invented rules are a clean instrument for teaching the explanation format, but our result on
+them did not carry over to real rules.
 \end{abstract}
 
 \section{Introduction}
@@ -228,7 +227,7 @@ the model's new decision. Its
 accuracy with the model's own explanation minus its accuracy with another case's explanation is the simulatability
 gain (Figure~\ref{fig:pipeline}).
 
-Our contributions, with code and data released\footnote{\url{https://github.com/sfjchen/accountable-ft}}:
+Our contributions:
 \begin{itemize}
 \item \textbf{Faithfulness follows the training domains.} Across 5 training sets of the same size, engine-scored
   faithfulness is 81--95\% on domains a set trained on and 45--74\% on real domains it did not, and 22--50\% for every
@@ -236,9 +235,9 @@ Our contributions, with code and data released\footnote{\url{https://github.com/
 \item \textbf{Explanation training's edge does not transfer.} On invented rules, explanation training raises
   simulatability gain by 9.9 points over a decision-only control. A test of that edge on held-out real rules,
   registered before the runs, fails for invented, real and mixed training, although the cited reasons still carry some information there.
-\item \textbf{Real training rules give the highest joint success}, a right decision with an engine-valid
-  explanation. The registered swap test shows that real training domains beat invented ones on 2 held-out real
-  domains by 6.9 points, and the add-on test finds no detectable gain from invented rows added to real ones. Post hoc, the cited reasons of both help a simulator about equally.
+\item \textbf{Real training domains beat invented ones on joint success}, a right decision with an engine-valid
+  explanation. In the registered swap test the edge is 6.9 points on 2 held-out real domains (11.0\% to
+  17.9\%), and the add-on test finds no detectable improvement from invented rows added to real ones. Post hoc, the cited reasons of both help a simulator about equally.
 \item A testbed of 4 invented and 6 real eligibility domains (mortgage; SNAP, U.S. food aid; IRS rules for claiming a dependent; Medicaid; WIC, nutrition aid for
   mothers and young children; FMLA, unpaid job-protected leave) under 1 schema, with engine-verified decisions, explanations and edits.
 \end{itemize}
@@ -378,9 +377,7 @@ the untrained base model write the explanation for the trained model's fixed dec
 
 Confidence intervals are 95\% bootstrap intervals clustered by rule family, paired on shared items, except in the swap and add-on tests (\S\ref{sec:arms}), where training runs (seeds) are the unit and intervals are Welch $t$
 intervals over 5 + 5 runs. We apply Holm correction across the 3 pairwise contrasts among invented-only, real-only and mixed within a test. We
-registered the grid, its main score, the swap test and the add-on test in our decision log (dated
-entries in the repository's \texttt{DECISIONS.md}) before the runs that answer them, and we label every post hoc readout as such. Each figure and table caption names its eval\footnote{Each eval name is
-a label in our repository; \texttt{bash score.sh list} numbers the evals and \texttt{bash score.sh run <number>} reruns one.}. Appendix~\ref{app:grid} gives
+registered the grid, its main score, the swap test and the add-on test in our dated decision log before the runs that answer them, and we label every post hoc readout as such. Each figure and table caption names its eval\footnote{Each eval name labels 1 scoring run in our logs.}. Appendix~\ref{app:grid} gives
 registered readouts not in the main text.
 
 \section{Experimental Results}
@@ -398,7 +395,7 @@ Table~\ref{tab:r1} gives round 1, trained on grant, trial and review. Both train
 failures: accuracy rises from 0.63 to 0.97 and ``cannot determine'' accuracy from 0 to 0.95, so accuracy comes from
 the shared data. The explanation loss adds validity (0.771 vs 0) and predictiveness. The simulator's accuracy is 0.684
 with the model's own explanation, 0.569 with another case's and 0.389 with none, and the paired gain is 9.9 points
-[6.6, 13.1], positive in each domain. On permit, an invented domain never trained on, it is also +9.9 [6.6, 12.9].
+[6.6, 13.1], positive in each domain. On permit, an invented domain never trained on, it is again +9.9 [6.6, 12.9].
 
 \begin{table}[H]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -425,7 +422,7 @@ points, clear of 0 in every seed. Trained explanations also beat explanations th
 decisions, by 4.3 points [1.2, 7.5]; those cite facts that do not decide the case 75\% of the time, against 13\% for
 trained ones.
 
-\subsection{Held-out real rules: no clear gain}
+\subsection{Held-out real rules: the gain does not transfer}
 \label{sec:real}
 
 Figure~\ref{fig:gain} shows the paired gain on held-out rules. The round 1 models reach validity 0.351 on mortgage, a
@@ -449,7 +446,7 @@ only the invented-only interval excludes 0: invented-only $-$7.9 [$-$11.2, $-$4.
 mixed $-$3.1 [$-$8.5, 2.0]. No contrast survives Holm correction, and the 2nd simulator also finds no gain clear of 0
 (Appendix~\ref{app:grid}).
 
-\textbf{The model stops responding to edits.} Figure~\ref{fig:simreal} shows why. Another case's explanation helps
+\textbf{The model stops responding to edits.} Figure~\ref{fig:simreal} shows the pattern. Another case's explanation helps
 the simulator as much as the model's own, so most of what helps is the decision line and the format, and always
 guessing ``unchanged'' beats every simulator reading. Of 1,386 edits where the engine's decision flips, the model's
 decision changes on 263 (19\%), so a simulator that trusts the cited reason predicts a change that does not come. The
@@ -468,14 +465,15 @@ Eval \logname{dependent-\allowbreak{}grid-\allowbreak{}gemini}.}
 
 \textbf{Why.} Over the 9 runs, 690 of 2,309 wrong decisions cite a rule that an exception waives and 757 cite a rule
 for the other kind of dependent, and the model says ``cannot determine'' on 76 of the 684 cases that need it
-(Appendix~\ref{app:why}). Training taught the format of an explanation and not the scope and exceptions of rules it
-had never seen.
+(Appendix~\ref{app:why}). This fits training that teaches the format of an explanation but not the scope and
+exceptions of rules the model has never seen (post hoc).
 
 \subsection{Invented, real or mixed: faithfulness follows the training domains}
 \label{sec:mix}
 
 Figure~\ref{fig:grid} compares the grid's 3 sets. Each single-kind set (invented-only, real-only) is best on its
-own kind of rule, and on the 4 domains they train on the other one trails by 17--47 points of validity. The mixed set is best overall. This is not a
+own kind of rule, and on the 4 domains they train on the other one trails by 17--47 points of validity. The mixed set is best over all 6 tests, and
+real-only has the highest validity on the 3 real ones (43.9\% vs 39.7\%). This is not a
 data-volume effect: every set has 3,600 rows and 266--270 distinct base cases, and real-only has the most text. The
 mixed set has twice the rule families at half the rows per domain. The simulator does not clearly separate mixed from
 real-only on mortgage or SNAP (post hoc, intervals covering 0; Appendix~\ref{app:grid}).
@@ -566,7 +564,8 @@ Evals \logname{arms-\allowbreak{}readout}, \logname{r4i-\allowbreak{}readout},
 \end{figure*}
 
 Real training domains do better (Figure~\ref{fig:arms}). Joint success is 6.9 points higher for R4 [5.1, 8.6], and
-both domains agree (IRS dependents +8.1, FMLA +5.6). Accuracy also favors R4 (+6.6 [3.0, 10.2]). On the 2 real domains both arms train on, the registered secondary,
+both domains agree (IRS dependents +8.1, FMLA +5.6). ``Real'' bundles topic overlap with IRS dependents, 16\% more
+training tokens and familiar program names, so the test does not say which of these drives the edge. Accuracy also favors R4 (+6.6 [3.0, 10.2]). On the 2 real domains both arms train on, the registered secondary,
 own minus wrong-reason, does not differ between arms ($-$0.4 [$-$1.9, 1.2], eval \logname{arms-\allowbreak{}secondary}). The figure also
 shows the grid's invented-only set, which is outside this matched test: on IRS dependents it reaches 7.8\%, above the
 untrained 2.4\% and below M's 14.2\% (descriptive).
@@ -574,13 +573,13 @@ untrained 2.4\% and below M's 14.2\% (descriptive).
 \textbf{Do invented rows help when added to real ones?} The swap test replaces domains, so it cannot say whether
 invented rows are useless or only worse than real ones. We registered the add-on test before any of its runs: R4+I
 is R4's exact 3,600 rows plus M's 1,800 grant and trial rows, 5 seeds, same tests and endpoint. The readout is
-inconclusive, with no detectable gain: joint success is 16.7\% against R4's 17.9\% ($-$1.2 [$-$4.5, 2.2]), which
+inconclusive, with no detectable improvement: joint success is 16.7\% against R4's 17.9\% ($-$1.2 [$-$4.5, 2.2]), which
 rules out a gain above 2.2 points but not a small loss. Accuracy is level. A 3-epoch R4 run, set before any R4+I
 result to match R4+I's 1.5 times more steps, reaches 16.8\%.
 
 \textbf{Do real-trained explanations predict behavior better?} Post hoc, we ran the simulator on both arms' held-out
 answers. The cited reason carries information in both arms (own minus wrong-reason +5 to +8 points) with no
-difference between them (R4 minus M +0.8 [$-$1.8, 3.5]). Real training makes the model respond to edits more: the
+difference between them (R4 minus M +0.8 [$-$1.8, 3.5]), while own minus shuffled favors R4 (+4.2 [1.2, 7.3]). R4's answers change more often after edits: the
 always-``unchanged'' baseline falls from 86.9\% to 73.5\% on IRS dependents and from 76.6\% to 69.5\% on FMLA. In
 neither arm does the explanation lift the simulator clearly above that baseline. Appendix~\ref{app:arms} gives the
 simulator table and splits the answers by edit type and by missing fact.
@@ -602,7 +601,7 @@ failed IRS test usable, because its score and prediction were fixed in advance.
 
 \textbf{Invented rules are a good instrument and a poor proxy.} They give exact labels and no leakage, and they
 overstate what transfers. As training data they teach the format (7.8\% joint success on IRS dependents against
-2.4\% untrained) and add no detectable gain once 4 real domains are trained. A result on invented rules needs a
+2.4\% untrained) and add no detectable improvement once 4 real domains are trained. A result on invented rules needs a
 real-rule check before anyone relies on it.
 
 \textbf{Future work.} A token-matched real arm with anonymized program names would separate realness from
@@ -615,9 +614,9 @@ test how far the invented-rule result reaches.
 We asked which training rules, invented, real or mixed, make a model's explanations faithful on real rules it has
 not seen. Faithfulness follows the domains in the training set: every set we trained is faithful on its own domains
 and less so on real domains outside it, and on a real domain none trained on all are low. Explanation training's edge
-on invented rules does not carry to held-out real rules. Among training sets, real domains give the highest joint
-success, and adding invented rows to them shows no detectable gain. Invented rules remain a clean instrument, but a
-faithfulness result on them is not evidence about real rules. Train on real rules, and check explanations on held-out
+on invented rules does not carry to held-out real rules. Real training domains beat invented ones on joint
+success (17.9\% vs 11.0\%), and adding invented rows to them shows no detectable improvement. Invented rules remain a clean instrument, but our
+result on them did not carry over to real rules. Train on real rules, and check explanations on held-out
 real rules with a score that does not trust the model.
 
 \section*{Limitations}
