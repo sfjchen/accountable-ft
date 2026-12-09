@@ -380,7 +380,7 @@ Confidence intervals are 95\% bootstrap intervals clustered by rule family, pair
 intervals over 5 + 5 runs. We apply Holm correction across the 3 pairwise contrasts among invented-only, real-only and mixed within a test. We
 registered the grid, its main score, the swap test and the add-on test in our decision log (dated
 entries in the repository's \texttt{DECISIONS.md}) before the runs that answer them, and we label every post hoc readout as such. Each figure and table caption names its eval\footnote{Each eval name is
-a label in our repository; \texttt{bash score.sh run <label>} reruns the number.}. Appendix~\ref{app:grid} gives
+a label in our repository; \texttt{bash score.sh list} numbers the evals and \texttt{bash score.sh run <number>} reruns one.}. Appendix~\ref{app:grid} gives
 registered readouts not in the main text.
 
 \section{Experimental Results}
@@ -475,7 +475,7 @@ had never seen.
 \label{sec:mix}
 
 Figure~\ref{fig:grid} compares the grid's 3 sets. Each single-kind set (invented-only, real-only) is best on its
-own kind of rule, and the other one trails by 17--47 points of validity. The mixed set is best overall. This is not a
+own kind of rule, and on the 4 domains they train on the other one trails by 17--47 points of validity. The mixed set is best overall. This is not a
 data-volume effect: every set has 3,600 rows and 266--270 distinct base cases, and real-only has the most text. The
 mixed set has twice the rule families at half the rows per domain. The simulator does not clearly separate mixed from
 real-only on mortgage or SNAP (post hoc, intervals covering 0; Appendix~\ref{app:grid}).
@@ -643,9 +643,9 @@ trusting a fine-tuned model's stated reasons without an external check.
 
 \section*{AI Use Disclosure}
 
-In this work, we used generative AI tools to generate synthetic data, clean and reformat datasets, and help implement
-methods. We have not used generative AI tools to formulate mathematical claims, write proofs, propose and refine
-hypotheses, or help interpret results, and translation and qualitative or thematic data analysis are not applicable to
+In this work, we used generative AI tools to generate synthetic data, clean and reformat datasets, provide feedback on
+methods and experiments, and help implement methods. We have not used generative AI tools to formulate mathematical
+claims, write proofs, propose and refine hypotheses, or help interpret results, and translation and qualitative or thematic data analysis are not applicable to
 this work. Additionally, we used generative AI tools to search for and summarize related literature. We have reviewed
 all AI-assisted work. Every reported number is computed by our code in our repository from saved model outputs with
 each table and figure naming their respective evals. We take responsibility for the final content of this work,
@@ -814,8 +814,8 @@ Joint success & The decision is right, and the explanation is valid and cites at
 \section{Further Grid Results}
 \label{app:grid}
 
-Simulatability gain by test with Gemini, in points, for invented-only / real-only / mixed: grant 8.0 / 3.3 / 5.5,
-trial 8.0 / 3.3 / 5.2, review 1.1 / 4.5 / 2.4, mortgage 0.1 / 3.9 / 6.2, SNAP 2.8 / 2.0 / 3.9. No gain contrast
+Paired gain by test with Gemini, in points, for invented-only / real-only / mixed: grant 8.0 / 3.2 / 5.6,
+trial 8.0 / 3.2 / 5.2, review 1.1 / 4.5 / 2.5, mortgage 0.1 / 3.9 / 6.2, SNAP 2.8 / 2.0 / 3.9. No gain contrast
 survives Holm correction on the original test families. Own minus wrong-reason on the grid with Gemini: invented
 tests +7.0 / +7.6 / +5.9, mortgage +1.5 / +3.7 / +3.3, SNAP +13.5 / +7.1 / +4.7, IRS dependents +3.5 / +0.5 / +2.4.
 With Opus as the simulator, the registered paired gain on IRS dependents is $-$1.9 / +0.3 / +2.5, none clear of 0,
@@ -843,7 +843,8 @@ over the 3 domains, with Holm correction over the 3 contrasts among invented-onl
 fails. Explanation-trained invented-only, real-only and mixed follow the original threshold on 35.9\%, 22.1\% and
 19.9\% of cases (real-only minus invented-only $-$13.8 [$-$17.8, $-$9.9], mixed minus invented-only $-$16.0
 [$-$20.0, $-$12.1], both Holm $p<0.001$; real-only minus mixed +2.3 [0.1, 4.5], Holm $p=0.045$), and
-decision-only models show the same order. Within a trained domain the rate is low (mortgage 2.6\% and 3.2\% for
+decision-only models also follow it most when
+trained on invented rules only (33.2\% vs 23.6\% and 23.9\%). Within a trained domain the rate is low (mortgage 2.6\% and 3.2\% for
 real-only and mixed, SNAP 15.9\% and 9.3\%), and on IRS dependents every set is at 40--48\%. Invented-only is also
 less accurate on the original-rule controls (62.0\% vs 77.8\% and 78.5\%), so part of its lead is wrong answers
 that happen to match the original threshold. Eval \logname{e1-\allowbreak{}prior}.
@@ -971,7 +972,7 @@ real rows a 3rd time. On the mortgage and SNAP families both arms train on, R4+I
 and the 3-epoch run is too noisy to say whether rows or steps do that. On those shared domains the swap-test arms
 split: M is better on mortgage ($-$1.8 [$-$3.4, $-$0.3]) and R4 on SNAP (+2.7 [0.9, 4.5]). With little real data the
 picture may differ: adding grant and trial rows to a mortgage-only set (2,040 rows, 3 seeds) raises joint success on
-new mortgage families by 6.6 points [4.4, 8.9] while accuracy changes by $-$2.9 [$-$5.6, $-$0.3], at 2.9 times the
+new mortgage families by 6.6 points [4.4, 8.9] and accuracy from 91.3\% to 95.9\%, at 2.9 times the
 steps and with no steps control (post hoc, seen before we registered the add-on test). Evals
 \logname{r4i-\allowbreak{}readout}, \logname{r4e3-\allowbreak{}readout}, \logname{r4i-\allowbreak{}secondary},
 \logname{arms-\allowbreak{}secondary}, \logname{mortgage-\allowbreak{}gemini}.
