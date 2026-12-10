@@ -168,8 +168,9 @@
 \maketitle
 
 \begin{abstract}
-Training a model on explanations is known to make its decisions easier to predict, and training on synthetic rules is
-known to improve accuracy on real ones. Whether faithfulness carries over the same way is open. An explanation is
+A model that applies written rules is accountable when its decisions are right, its reasons are valid, and those reasons
+predict what it does when the facts change. Training a model on explanations is known to make its decisions easier to predict, and training on synthetic rules is
+known to improve accuracy on real ones. An explanation is
 faithful when the answer changes when, and only when, the explanation says it should. We ask which training rules,
 invented, real or a mix, make a model's explanations faithful on real rules it has not seen.
 
@@ -184,7 +185,7 @@ domains for 2 real ones raises joint success, a right decision with an engine-va
 held-out real domains (+6.9 points), and adding invented rows to real ones shows no detectable improvement. Invented
 rows may help when real data is scarce: with mortgage as the only real training domain, they raise joint success on new
 mortgage rules from 44.6\% to 51.2\%, post hoc and with 2.9 times the training steps. Answers to
-edited cases show the same limit: 81--95\% are right in domains a model trained on and 22--74\% in real domains it did not.
+edited cases follow suit: 81--95\% are right in domains a model trained on and 22--74\% in real domains it did not.
 An explanation result on invented rules needs a check on real ones before anyone relies on it.
 \end{abstract}
 
@@ -195,6 +196,10 @@ reviewer needs the reason, and needs the reason to be the one the system acts on
 not track the system's behavior is worse than none, because it earns trust the system has not earned. Compliance
 models often keep their verdict when the governing rule is removed or changed, and prompting does not reliably fix
 this \citep{sadhu2026verdict}.
+
+We call a decision \emph{accountable} when it passes 3 checks: it is right, its explanation is valid under the policy,
+and the explanation predicts the model's answer after an edit. This is accountability of the decision itself, not of
+the institution that uses it.
 
 Formal methods give one route to accountable decisions. VERDICT \citep{zhou2026verdict} translates policy documents into
 logic formulas and lets an SMT solver decide, so the rationale is faithful by construction. That route needs a
@@ -227,15 +232,15 @@ original case and after an edit. Faithfulness needs a reader: a frozen simulator
 policy, an edit and the model's first 3 lines (decision, policy support, assumptions), never the case, and predicts
 the model's new decision. Its
 accuracy with the model's own explanation minus its accuracy with another case's explanation is the simulatability
-gain (Figure~\ref{fig:pipeline}).
+gain (Figure~\ref{fig:pipeline}). Joint success, a right decision with an engine-valid explanation, scores the first 2
+accountability checks, and simulatability gain scores the 3rd.
 
 Our contributions:
 \begin{itemize}
 \item \textbf{The gain from explanation training does not transfer.} On invented rules, explanation training raises
   simulatability gain by 9.9 points over a decision-only control. A test on a held-out real domain, registered before
   the runs, finds no gain for invented, real or mixed training.
-\item \textbf{Real training domains beat invented ones on joint success}, a right decision with an engine-valid
-  explanation: 17.9\% against 11.0\% on 2 held-out real domains in a registered swap test. Invented rows added to real
+\item \textbf{Real training domains beat invented ones on joint success}: 17.9\% against 11.0\% on 2 held-out real domains in a registered swap test. Invented rows added to real
   ones show no detectable improvement. Whether real training also makes explanations more predictive is unsettled: 1 post
   hoc control shows no difference and the other favors real training.
 \item \textbf{Answers to edited cases are right mainly in trained domains.} Across 5 training sets of the same size,
@@ -526,6 +531,19 @@ SNAP [33, 56] / [81, 89], IRS [14, 29] / [34, 53]. Evals \logname{<test>-\allowb
 \label{tab:faith}
 \end{table}
 
+\begin{figure*}[b]
+\centering
+\resizebox{0.92\textwidth}{!}{\figladder}
+\caption{Joint success (\%) on 2 real domains that no training set includes, with accuracy (\%) at the right of
+each panel. Rows run from no training through invented, mixed and real training domains to real plus invented. 2 invented is the grid's invented-only set (3,600 rows, 60
+rule families, 3 seeds; not tested on FMLA). M and R4 are the swap test's arms (3,600 rows, 120 rule families, 5
+seeds), and R4+I is the add-on test's set (5,400 rows, 5 seeds). Dots = seeds; brackets = R4 minus M and R4+I minus R4
+with 95\% CIs over seeds. A solver pipeline (Gemini extracts the facts, our engine decides) reaches 87.7 and 85.2.
+Evals \logname{arms-\allowbreak{}readout}, \logname{r4i-\allowbreak{}readout},
+\logname{dependent-\allowbreak{}x-\allowbreak{}pool-\allowbreak{}grid-\allowbreak{}gemini}, \logname{dependent-\allowbreak{}pool-\allowbreak{}base}, \logname{fmla-\allowbreak{}base}.}
+\label{fig:arms}
+\end{figure*}
+
 Table~\ref{tab:faith} shows that accuracy after an edit follows the training domain. Every set scores 81--95\% on test domains
 it trained on. On a real domain outside its training set it falls to 45--74\%, whether the set holds an invented
 domain or another real one. On the review domain, invented but never trained on, every set scores 63--68\%. On
@@ -556,19 +574,6 @@ real domains, Medicaid and WIC. Each arm has 120 rule families, 900 rows per dom
 dependents and FMLA leave, which neither arm trained on, and the endpoint is joint success (\S\ref{sec:format}). We
 registered the test before any R4 run or FMLA answer. M's first 3 seeds come from the grid, which had already shown
 real-only ahead of mixed on IRS joint success, so FMLA is the clean confirmation.
-
-\begin{figure*}[b]
-\centering
-\resizebox{0.92\textwidth}{!}{\figladder}
-\caption{Joint success (\%) on 2 real domains that no training set includes, with accuracy (\%) at the right of
-each panel. Rows run from no training through invented, mixed and real training domains to real plus invented. 2 invented is the grid's invented-only set (3,600 rows, 60
-rule families, 3 seeds; not tested on FMLA). M and R4 are the swap test's arms (3,600 rows, 120 rule families, 5
-seeds), and R4+I is the add-on test's set (5,400 rows, 5 seeds). Dots = seeds; brackets = R4 minus M and R4+I minus R4
-with 95\% CIs over seeds. A solver pipeline (Gemini extracts the facts, our engine decides) reaches 87.7 and 85.2.
-Evals \logname{arms-\allowbreak{}readout}, \logname{r4i-\allowbreak{}readout},
-\logname{dependent-\allowbreak{}x-\allowbreak{}pool-\allowbreak{}grid-\allowbreak{}gemini}, \logname{dependent-\allowbreak{}pool-\allowbreak{}base}, \logname{fmla-\allowbreak{}base}.}
-\label{fig:arms}
-\end{figure*}
 
 Real training domains do better (Figure~\ref{fig:arms}). Joint success is 6.9 points higher for R4 [5.1, 8.6], and
 both domains agree (IRS dependents +8.1, FMLA +5.6). ``Real'' bundles topic overlap with IRS dependents, 16\% more
@@ -611,6 +616,10 @@ lines, so the paired gap needed the wrong-reason control. And the simulator's ed
 until we replaced it and reran every simulator pass (Appendix~\ref{app:process}). Pre-registration then made the
 failed IRS test usable, because its score and prediction were fixed in advance.
 
+\textbf{Accountability did not move as 1 thing.} Real training domains raised joint success, but whether they also make
+explanations predict behavior better is unsettled. A model can improve on 1 accountability check and not another, so each
+needs its own score.
+
 \textbf{Invented rules are a good instrument and a poor proxy.} They give exact labels and no leakage, and they
 overstate what transfers. As training data they teach the format (7.8\% joint success on IRS dependents against
 2.4\% untrained) and add no detectable improvement once 4 real domains are trained. A result on invented rules needs a
@@ -626,7 +635,8 @@ model and a 2nd schema would test how far our results reach.
 \section{Conclusion}
 
 We asked which training rules, invented, real or mixed, make a model's explanations faithful on real rules it has
-not seen. None of them did so reliably. Explanation training makes decisions easier to predict on invented rules, and
+not seen. None did so reliably, so fine-tuning alone did not make the model accountable on real
+rules. Explanation training makes decisions easier to predict on invented rules, and
 that gain does not carry to the held-out real domain we registered. Real training domains improve something else: more
 right decisions with valid explanations on held-out real rules (17.9\% vs 11.0\%), with no detectable improvement from
 adding invented rows. These levels are low, and a solver pipeline with formalized rules reaches 85--88\%. Where rules can
