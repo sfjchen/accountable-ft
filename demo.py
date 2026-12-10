@@ -19,7 +19,7 @@ def main():
     """Prints the replay of 1 edit of 1 case, or with --list 1 line per replayable edit."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", default="runs/dependent-rm-mix-account-e2-s0.jsonl")
-    ap.add_argument("--data", default="data/dependent.jsonl")
+    ap.add_argument("--data", default="data/dependent.jsonl.gz")
     ap.add_argument("--bank", default="data/dependent.bank.jsonl")
     ap.add_argument("--pick", type=int, default=0, help="index into the replayable edits")
     ap.add_argument("--list", action="store_true", help="print 1 line per replayable edit and exit")

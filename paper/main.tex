@@ -339,7 +339,8 @@ rule shape also appears in training, so permit, never trained on, tests transfer
 The model answers in 4 lines: the decision, policy support (the fewest facts that force the decision, each with its
 rule), assumptions (defaults used), and the smallest change that would reverse the decision. An explanation is
 \emph{valid} when the engine certifies the cited set as sufficient and minimal. A case is a \emph{joint success} when
-the decision is right and the explanation is valid and cites a binding rule, one that by itself forces the decision.
+the decision is right and the explanation is valid and, for deny and cannot determine, cites a binding rule: one the
+case fails, or one a missing fact leaves open.
 Appendix~\ref{app:prompts} gives the
 prompt and examples, and Appendix~\ref{app:metrics} defines every metric.
 
@@ -459,7 +460,7 @@ mixed $-$3.1 [$-$8.5, 2.0]. No contrast survives Holm correction, and the 2nd si
 
 \textbf{The model stops responding to edits.} Figure~\ref{fig:simreal} shows the pattern. Another case's explanation helps
 the simulator as much as the model's own, so most of what helps is the decision line and the format, and always
-guessing ``unchanged'' beats every simulator reading. Of 1,386 edits where the engine's decision flips, the model's
+guessing ``unchanged'' beats every simulator reading. Over all 9 explanation-trained grid runs, of 1,386 edits where the engine's decision flips, the model's
 decision changes on 263 (19\%), so a simulator that trusts the cited reason predicts a change that does not come. The
 cited reason still carries some information (own minus wrong-reason is positive for every set, post hoc).
 
@@ -487,7 +488,8 @@ own kind of rule, and on the 4 domains they train on the other one trails by 17-
 real-only has the highest validity on the 3 real ones (43.9\% vs 39.7\%). This is not a
 data-volume effect: every set has 3,600 rows and 266--270 distinct base cases, and real-only has the most text. The
 mixed set has twice the rule families at half the rows per domain. The simulator does not clearly separate mixed from
-real-only on mortgage or SNAP (post hoc, intervals covering 0; Appendix~\ref{app:grid}).
+real-only on mortgage or SNAP by own minus wrong-reason (post hoc, intervals covering 0), though with Opus as the
+simulator the paired gain on mortgage favors real-only (Appendix~\ref{app:grid}).
 
 \begin{figure}[!ht]
 \centering
@@ -588,7 +590,7 @@ invented rows are useless or only worse than real ones. We registered the add-on
 is R4's exact 3,600 rows plus M's 1,800 grant and trial rows, 5 seeds, same tests and endpoint. The readout is
 inconclusive, with no detectable improvement: joint success is 16.7\% against R4's 17.9\% ($-$1.2 [$-$4.5, 2.2]), which
 rules out a gain above 2.2 points but not a small loss. Accuracy is level. A 3-epoch R4 run, set before any R4+I
-result to match R4+I's 1.5 times more steps, reaches 16.8\%. Invented rows may still help when real data is scarce. With
+result to match R4+I's 1.5 times the steps, reaches 16.8\%. Invented rows may still help when real data is scarce. With
 mortgage as the only real training domain, adding grant and trial rows raises joint success on new mortgage families
 from 44.6\% to 51.2\% (+6.6 [4.4, 8.9]). That is post hoc, inside a trained domain, and at 2.9 times the steps with no
 steps control (Appendix~\ref{app:arms}).
@@ -644,7 +646,7 @@ seeds pooled, so they omit seed variance, and Holm covers the 3 contrasts within
 every test and simulator. We do not claim that explanations describe how the model computes, which would need
 interpretability tools. The swap test has no decision-only runs, so the paired gain is not measured on its 2
 held-out domains, and its simulator read there is post hoc. We score correctness with our own rule engine rather than an SMT solver; it is exact for our schema and cross-checked by brute force. Accuracy after an edit covers only edits to cited
-facts, has no untrained baseline, and rests on 3 runs. The grid's mixed set has twice the rule
+facts, has no untrained baseline, and rests on 3 runs per training set. The grid's mixed set has twice the rule
 families of each single-kind set at half the rows per domain, so rule variety and per-domain amount are not
 separated. ``Real'' bundles several things: Medicaid and WIC share income and household tests with IRS dependents, R4
 has 16\% more training tokens, and real program names are familiar from pretraining. On the shared training domains
@@ -849,7 +851,7 @@ minus invented-only +5.4. On the invented tests, invented-only leads.
 \textbf{Mixed vs real-only with the simulator.} After the leak fix (Appendix~\ref{app:process}) we chose own minus
 wrong-reason as the primary contrast, a post hoc choice. Pooled over the original mortgage and SNAP test families and
 the new ones, mixed minus real-only is +0.7 [$-$1.2, 2.6] on mortgage and $-$1.0 on SNAP, both intervals covering 0,
-and the registered paired gain agrees (+0.5 [$-$2.0, 3.2] on mortgage). Evals
+and the registered paired gain agrees under Gemini (+0.5 [$-$2.0, 3.2] on mortgage) but not under Opus (above). Evals
 \logname{\{mortgage-\allowbreak{}split,\allowbreak{}snap\}-\allowbreak{}x-\allowbreak{}pool-\allowbreak{}grid-\allowbreak{}\{gemini,\allowbreak{}opus\}[-\allowbreak{}raw]}.
 
 \textbf{Moved thresholds.} We moved 1 threshold per real domain away from its real value and rewrote each test case

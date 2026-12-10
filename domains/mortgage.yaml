@@ -1,4 +1,4 @@
-# Conforming purchase mortgages, manual underwriting. Real-rules domain, held out: rule shapes and thresholds follow
+# Conforming purchase mortgages, manual underwriting. Real-rules domain: rule shapes and thresholds follow
 # the Fannie Mae Selling Guide and Eligibility Matrix (Aug 5, 2026) and FHFA's 2026 conforming loan limits; see
 # domains/mortgage.md for sources. Unlike the 4 invented domains, the model's priors about lending can pull
 # against the rules here (the point of this domain). Simplifications: one property value (the lower of price and

@@ -683,7 +683,7 @@ def main():
                 if k.startswith("simulate") and any(re.search(r"Edit ID: \S+\|[a-z_]+\n", r.get("prompt") or "")
                         for r in aux[k]):
                     sys.exit(f"refusing {cp.name}: its prompts name the edit kind in the Edit ID; rerun the "
-                            f"simulator pass (python resim.py)")
+                            f"simulator pass")
                 if k.startswith("simulate"):
                     simsig |= {s for r in aux[k] for s in sig([r], DEC_KEYS)}
                 elif sig(aux[k], DEC_KEYS) != sigs[rp.stem]:

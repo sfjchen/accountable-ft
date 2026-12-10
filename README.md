@@ -25,8 +25,7 @@ Evals (labels from `bash score.sh list`), in row order: `v1-gemini`, `dependent-
 The demo replays 1 IRS dependents case from committed outputs, so it needs no GPU and no API key (Python 3.12, about 1 minute):
 
 1. `pip install -r requirements.txt`
-2. `gunzip -k data/dependent.jsonl.gz`
-3. `python demo.py --step` shows the policy, the case file, the model's answer, the engine's check of it, 1 engine-built edit, the simulator's prediction and the model's answer on the edited case. `--list` lists every replayable edit and `--pick N` picks one.
+2. `python demo.py --step` shows the policy, the case file, the model's answer, the engine's check of it, 1 engine-built edit, the simulator's prediction and the model's answer on the edited case. `--list` lists every replayable edit and `--pick N` picks one.
 
 To rerun a number from the paper, `bash score.sh list` gives every eval and `bash score.sh run <i>` reruns one. Training, simulator passes and cluster commands are in [OPS.md](OPS.md).
 
