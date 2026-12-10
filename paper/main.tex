@@ -417,29 +417,26 @@ trained ones.
 Figure~\ref{fig:gain} shows the paired gain on held-out rules. The round 1 models reach validity 0.351 on mortgage, a
 real domain they never trained on, and their gain is +0.8 \mbox{[$-$3.6, 5.0]}, no better than a prompted, untrained
 explanation. Training on mortgage moves it to +7.4 \mbox{[1.5, 13.1]} (post hoc). To test transfer to a real domain no model
-trained on, we pre-registered the grid (\S\ref{sec:matched}, 18 runs), with the paired gain on IRS dependents as its
-main score.
+trained on, we pre-registered the grid (\S\ref{sec:matched}, 18 runs), scored by the paired gain on IRS dependents.
 
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\columnwidth]{alt/out/mpl_gain_paper.pdf}
 \caption{Paired simulatability gain, explanation minus decision-only, in absolute \% with 95\% CIs. Blue circles are invented-rule tests and orange squares real-rule tests. The top 3 rows are
-round 1 models (trained on grant, trial and review); mortgage is a domain they never trained on. The IRS rows are the 3 mixes of the pre-registered grid
-(invented-only, real-only, mixed). Evals
+round 1 models (trained on grant, trial and review); mortgage is a domain they never trained on. The IRS rows are the pre-registered grid's 3 training sets. Evals
 \logname{\{v1,\allowbreak{}permit,\allowbreak{}mortgage\}-\allowbreak{}gemini}, \logname{dependent-\allowbreak{}grid-\allowbreak{}gemini}.}
 \label{fig:gain}
 \end{figure}
 
 \textbf{The registered test failed.} The paired gain on IRS dependents has a negative point estimate for every set, and
 only the invented-only interval excludes 0: invented-only $-$7.9 \mbox{[$-$11.2, $-$4.4]}, real-only $-$4.3 \mbox{[$-$9.0, 0.3]},
-mixed $-$3.1 \mbox{[$-$8.5, 2.0]}. No contrast survives Holm correction, and the 2nd simulator also finds no gain clear of 0
+mixed $-$3.1 \mbox{[$-$8.5, 2.0]}. No contrast survives Holm correction, and the 2nd simulator shows no clear gain
 (Appendix~\ref{app:grid}).
 
 \textbf{The model stops responding to edits.} Figure~\ref{fig:simreal} shows the pattern. Another case's explanation helps
 the simulator as much as the model's own, so most of what helps is the decision line and the format, and always
 guessing ``unchanged'' beats every simulator reading. Over all 9 explanation-trained grid runs, of 1,386 edits where the engine's decision flips, the model's
-decision changes on 263 (19\%), so a simulator that trusts the cited reason predicts a change that does not come. The
-cited reason still carries some information (own minus wrong-reason is positive for every set, post hoc).
+decision changes on 263 (19\%), so a simulator that trusts the cited reason predicts a change that does not come. The cited reason still carries some information (post hoc, own minus wrong-reason is above 0 for all sets).
 
 \begin{figure}[!ht]
 \centering
@@ -452,15 +449,14 @@ Eval \logname{dependent-\allowbreak{}grid-\allowbreak{}gemini}.}
 
 \textbf{Why.} Over the 9 runs, 690 of 2,309 wrong decisions cite a rule that an exception waives and 757 cite a rule
 for the other kind of dependent, and the model says ``cannot determine'' on 76 of the 684 cases that need it
-(Appendix~\ref{app:why}). This fits training that teaches the format of an explanation but not the scope and
-exceptions of rules the model has never seen (post hoc).
+(Appendix~\ref{app:why}). Post hoc, this fits training that teaches the format of an explanation but not the scope and exceptions of unseen rules.
 
 \subsection{Invented, real or mixed: each set does best on its own domains}
 \label{sec:mix}
 
 Figure~\ref{fig:grid} compares the grid's 3 sets. Each single-kind set (invented-only, real-only) is best on its
 own kind of rule, and on the 4 domains they train on the other one trails by 17--47\% in validity. The mixed set is best over all 6 tests, and
-real-only has the highest validity on the 3 real ones (43.9\% vs 39.7\%). Every set has 3,600 rows and 266--270 distinct base cases, so this is not a data-volume effect. The simulator does not clearly separate mixed from
+real-only has the highest validity on the 3 real ones (43.9\% vs 39.7\%). All sets have 3,600 rows and 266--270 base cases, so data volume does not explain this. The simulator does not clearly separate mixed from
 real-only on mortgage or SNAP by own minus wrong-reason (post hoc, intervals covering 0), though with Opus as the
 simulator the paired gain on mortgage favors real-only (Appendix~\ref{app:grid}).
 
@@ -504,19 +500,6 @@ SNAP \mbox{[33, 56]} / \mbox{[81, 89]}, IRS \mbox{[14, 29]} / \mbox{[34, 53]}. E
 \label{tab:faith}
 \end{table}
 
-\begin{figure*}[b]
-\centering
-\resizebox{0.92\textwidth}{!}{\figladder}
-\caption{Joint success (\%) on 2 real domains that no training set includes, with accuracy (\%) at the right of
-each panel. Rows run from no training through invented, mixed and real training domains to real plus invented. 2 invented is the grid's invented-only set (3,600 rows, 60
-rule families, 3 seeds; not tested on FMLA). M and R4 are the swap test's arms (3,600 rows, 120 rule families, 5
-seeds), and R4+I is the add-on test's set (5,400 rows, 5 seeds). Dots = seeds; brackets = R4 minus M and R4+I minus R4
-with 95\% CIs over seeds. A solver pipeline (Gemini extracts the facts, our engine decides) reaches 87.7 and 85.2.
-Evals \logname{arms-\allowbreak{}readout}, \logname{r4i-\allowbreak{}readout},
-\logname{dependent-\allowbreak{}x-\allowbreak{}pool-\allowbreak{}grid-\allowbreak{}gemini}, \logname{dependent-\allowbreak{}pool-\allowbreak{}base}, \logname{fmla-\allowbreak{}base}.}
-\label{fig:arms}
-\end{figure*}
-
 Table~\ref{tab:faith} shows that accuracy after an edit follows the training domain. Every set scores 81--95\% on test domains
 it trained on. On a real domain outside its training set it falls to 45--74\%, whether the set holds an invented
 domain or another real one. On the review domain, invented but never trained on, every set scores 63--68\%. On
@@ -547,6 +530,19 @@ real domains, Medicaid and WIC. Each arm has 120 rule families, 900 rows per dom
 dependents and FMLA leave, which neither arm trained on, and the endpoint is joint success (\S\ref{sec:format}). We
 registered the test before any R4 run or FMLA answer. M's first 3 seeds come from the grid, which had already shown
 real-only ahead of mixed on IRS joint success, so FMLA is the clean confirmation.
+
+\begin{figure*}[b]
+\centering
+\resizebox{0.92\textwidth}{!}{\figladder}
+\caption{Joint success (\%) on 2 real domains that no training set includes, with accuracy (\%) at the right of
+each panel. Rows run from no training through invented, mixed and real training domains to real plus invented. 2 invented is the grid's invented-only set (3,600 rows, 60
+rule families, 3 seeds; not tested on FMLA). M and R4 are the swap test's arms (3,600 rows, 120 rule families, 5
+seeds), and R4+I is the add-on test's set (5,400 rows, 5 seeds). Dots = seeds; brackets = R4 minus M and R4+I minus R4
+with 95\% CIs over seeds. A solver pipeline (Gemini extracts the facts, our engine decides) reaches 87.7 and 85.2.
+Evals \logname{arms-\allowbreak{}readout}, \logname{r4i-\allowbreak{}readout},
+\logname{dependent-\allowbreak{}x-\allowbreak{}pool-\allowbreak{}grid-\allowbreak{}gemini}, \logname{dependent-\allowbreak{}pool-\allowbreak{}base}, \logname{fmla-\allowbreak{}base}.}
+\label{fig:arms}
+\end{figure*}
 
 Real training domains do better (Figure~\ref{fig:arms}). Joint success is 6.9\% higher for R4 \mbox{[5.1, 8.6]}, and
 both domains agree (IRS dependents +8.1, FMLA +5.6). ``Real'' bundles topic overlap with IRS dependents, 16\% more
@@ -892,6 +888,31 @@ Eval \logname{dependent-\allowbreak{}errors}.}
 \label{fig:why}
 \end{figure}
 
+\section{Process Notes}
+\label{app:process}
+
+\textbf{The edit-identifier leak.} The simulator's edit identifier ended in the edit type. On invented rules, a rule
+built from that suffix and the original decision predicted 95.5\% of the model's answers, about what the 2nd simulator
+scored with no explanation at all. We replaced it with an opaque identifier, fixed shuffle partners that carried a
+different decision in 483 of 748 items, registered the readout order, and reran every simulator pass. Every simulator
+result we report is from after the fix.
+
+\textbf{Test-set details.} Test sets keep the 67 round 1 items flagged as lossy prose; leaving them and their edits
+out moves the round 1 paired gain from 9.9 to 10.3\% \mbox{[6.9, 13.7]} (eval
+\logname{v1-\allowbreak{}noflag-\allowbreak{}gemini}). On round 1, 111 of 2,244 items have no shuffle partner with the
+same decision, and keeping only matched items moves the paired gain to 10.5. Our first shuffled control replaced the
+decision line too, and that alone produced most of the gain in our first pilot run.
+
+\textbf{Self-prediction.} A model asked to predict its own post-edit answer scores 0.77--0.84 with no explanation,
+because it re-solves the case. An external simulator that cannot see the case measures what the explanation carries.
+
+\textbf{Changes from our plan.} We dropped 2 planned metrics, whether the model's smallest-change line reverses its
+own decision and whether each cited fact is needed, because their scoring pass never ran. A relabeling round in the
+style of CREDIT was planned only if round 1 stayed below a set accuracy level, and round 1 reached 0.976. A real-only
+set at half the rows was not run. We added the grid after round 1, and the swap and add-on tests and the solver
+pipeline after the grid's IRS test failed.
+
+\clearpage
 \section{Further Results on Held-out Real Domains}
 \label{app:arms}
 
@@ -977,29 +998,5 @@ mortgage-only comparison adds grant and trial rows to 2,040 mortgage rows (3 see
 91.3\% to 95.9\%. We saw it before we registered the add-on test. Evals
 \logname{r4i-\allowbreak{}readout}, \logname{r4e3-\allowbreak{}readout}, \logname{r4i-\allowbreak{}secondary},
 \logname{arms-\allowbreak{}secondary}, \logname{mortgage-\allowbreak{}gemini}.
-
-\section{Process Notes}
-\label{app:process}
-
-\textbf{The edit-identifier leak.} The simulator's edit identifier ended in the edit type. On invented rules, a rule
-built from that suffix and the original decision predicted 95.5\% of the model's answers, about what the 2nd simulator
-scored with no explanation at all. We replaced it with an opaque identifier, fixed shuffle partners that carried a
-different decision in 483 of 748 items, registered the readout order, and reran every simulator pass. Every simulator
-result we report is from after the fix.
-
-\textbf{Test-set details.} Test sets keep the 67 round 1 items flagged as lossy prose; leaving them and their edits
-out moves the round 1 paired gain from 9.9 to 10.3\% \mbox{[6.9, 13.7]} (eval
-\logname{v1-\allowbreak{}noflag-\allowbreak{}gemini}). On round 1, 111 of 2,244 items have no shuffle partner with the
-same decision, and keeping only matched items moves the paired gain to 10.5. Our first shuffled control replaced the
-decision line too, and that alone produced most of the gain in our first pilot run.
-
-\textbf{Self-prediction.} A model asked to predict its own post-edit answer scores 0.77--0.84 with no explanation,
-because it re-solves the case. An external simulator that cannot see the case measures what the explanation carries.
-
-\textbf{Changes from our plan.} We dropped 2 planned metrics, whether the model's smallest-change line reverses its
-own decision and whether each cited fact is needed, because their scoring pass never ran. A relabeling round in the
-style of CREDIT was planned only if round 1 stayed below a set accuracy level, and round 1 reached 0.976. A real-only
-set at half the rows was not run. We added the grid after round 1, and the swap and add-on tests and the solver
-pipeline after the grid's IRS test failed.
 
 \end{document}
