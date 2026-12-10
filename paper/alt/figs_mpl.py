@@ -70,7 +70,7 @@ def gain():
     ax.set_xlim(-14, 16)
     ax.grid(axis="x", color="#DDDDDD", lw=0.7)
     ax.set_axisbelow(True)
-    ax.set_xlabel("simulatability gain from explanation training (points, 95% CI)", color=GREY, fontsize=11)
+    ax.set_xlabel("simulatability gain from explanation training (%, 95% CI)", color=GREY, fontsize=11)
     save(fig, "gain")
 
 

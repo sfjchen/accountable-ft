@@ -47,7 +47,7 @@ p <- ggplot(d, aes(gain, test, colour = kind, shape = kind)) +
   scale_colour_manual(values = c(invented = INV, real = REAL)) +
   scale_shape_manual(values = c(invented = 16, real = 15)) +
   scale_x_continuous(limits = c(-14, 16), breaks = seq(-10, 15, 5)) +
-  labs(x = "simulatability gain from explanation training (points, 95% CI)", y = NULL) +
+  labs(x = "simulatability gain from explanation training (%, 95% CI)", y = NULL) +
   theme(panel.grid.major.x = element_line(colour = "#DDDDDD", linewidth = 0.3))
 save(p, "gain", 8, 3.4)
 

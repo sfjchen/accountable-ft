@@ -168,25 +168,25 @@
 \maketitle
 
 \begin{abstract}
-A model that applies written rules is accountable when its decisions are right, its reasons are valid, and those reasons
-predict what it does when the facts change. Training a model on explanations is known to make its decisions easier to predict, and training on synthetic rules is
-known to improve accuracy on real ones. An explanation is
-faithful when the answer changes when, and only when, the explanation says it should. We ask which training rules,
-invented, real or a mix, make a model's explanations faithful on real rules it has not seen.
+A model that applies written rules is accountable when its decisions and reasons are valid, and those reasons predict the
+model's decisions even when facts change. Training a model on explanations is known to make its decisions easier to
+predict, and training on synthetic rules is known to improve accuracy on real ones. Finally, an explanation is faithful
+when the answer changes when, and only when, the explanation says it should. We ask which training rules, invented, real
+or a mix, make a model's explanations faithful on real rules it has not seen.
 
 We fine-tune Qwen3.5-9B on eligibility cases whose labels, explanations and edits come from a rule engine, using 4
-invented and 6 real domains, and test on whole real domains that no training set includes. The engine checks every answer, and a frozen simulator scores faithfulness by predicting the model's answer
-after an edit.
+invented and 6 real domains, and test on whole real domains that no training set includes. Our engine checks every
+answer, and a frozen simulator scores faithfulness by predicting the model's answer after an edit.
 
-Explanation training makes decisions easier to predict on invented rules, by 9.9 points over a decision-only control. A
-pre-registered test finds no such gain on a held-out real domain, whether the training rules are invented, real or
-mixed. Real training domains do improve correctness. In a matched, pre-registered test, swapping 2 invented training
-domains for 2 real ones raises joint success, a right decision with an engine-valid explanation, from 11.0\% to 17.9\% on
-held-out real domains (+6.9 points), and adding invented rows to real ones shows no detectable improvement. Invented
+Explanation training makes decisions easier to predict on invented rules by 9.9\% (absolute) over a decision-only
+control. A pre-registered test finds no such gain on a held-out real domain, whether the training rules are invented,
+real or mixed. Real training domains do improve correctness. In a matched, pre-registered test, swapping 2 invented
+training domains for 2 real ones raises joint success, a right decision with an engine-valid explanation, from 11.0\% to
+17.9\% on held-out real domains (+6.9\%), and adding invented rows to real ones shows no detectable improvement. Invented
 rows may help when real data is scarce: with mortgage as the only real training domain, they raise joint success on new
-mortgage rules from 44.6\% to 51.2\%, post hoc and with 2.9 times the training steps. Answers to
-edited cases follow suit: 81--95\% are right in domains a model trained on and 22--74\% in real domains it did not.
-An explanation result on invented rules needs a check on real ones before anyone relies on it.
+mortgage rules from 44.6\% to 51.2\%, post hoc and with 2.9 times the training steps. Answers to edited cases follow
+suit: 81--95\% are right in domains a model trained on and 22--74\% in real domains it did not. We recommend checking any
+explanation result on invented rules against real ones before anyone relies on it.
 \end{abstract}
 
 \section{Introduction}
@@ -237,7 +237,7 @@ accountability checks, and simulatability gain scores the 3rd.
 Our contributions:
 \begin{itemize}
 \item \textbf{The gain from explanation training does not transfer.} On invented rules, explanation training raises
-  simulatability gain by 9.9 points over a decision-only control. A test on a held-out real domain, registered before
+  simulatability gain by 9.9\% over a decision-only control. A test on a held-out real domain, registered before
   the runs, finds no gain for invented, real or mixed training.
 \item \textbf{Real training domains beat invented ones on joint success}: 17.9\% against 11.0\% on 2 held-out real domains in a registered swap test. Invented rows added to real
   ones show no detectable improvement. Whether real training also makes explanations more predictive is unsettled: 1 post
@@ -330,7 +330,7 @@ policy is new to the model.}
 
 Case prose comes from Gemini with an extraction check that drops prose that distorts a fact. An audit found engine
 labels sound on all 205 checked ``cannot determine'' pairs and about 10\% of ``cannot determine'' prose lossy, so we
-drop 222 flagged items from the training rows. Test sets keep them; leaving them out moves our main invented-rule result by under 1 point. We split at 2 levels. Whole domains are held out (Table~\ref{tab:domains}), and inside a training domain we hold out whole rule families. A family is 1 set of 5--8 rule types, written out as several policies with different thresholds, so every test case falls under a policy the model never saw. Every
+drop 222 flagged items from the training rows. Test sets keep them; leaving them out moves our main invented-rule result by under 1\%. We split at 2 levels. Whole domains are held out (Table~\ref{tab:domains}), and inside a training domain we hold out whole rule families. A family is 1 set of 5--8 rule types, written out as several policies with different thresholds, so every test case falls under a policy the model never saw. Every
 rule shape also appears in training, so permit, never trained on, tests transfer to new vocabulary.
 
 \subsection{Explanation format}
@@ -390,7 +390,7 @@ the untrained base model write the explanation for the trained model's fixed dec
 Confidence intervals are 95\% bootstrap intervals clustered by rule family, paired on shared items, except in the swap and add-on tests (\S\ref{sec:arms}), where training runs (seeds) are the unit and intervals are Welch $t$
 intervals over 5 + 5 runs. We apply Holm correction across the 3 pairwise contrasts among invented-only, real-only and mixed within a test. We
 registered the grid, its main score, the swap test and the add-on test in our dated decision log before the runs that answer them, and we label every post hoc readout as such. Each figure and table caption names its eval\footnote{Each eval name labels 1 scoring run in our logs.}. Appendix~\ref{app:grid} gives
-registered readouts not in the main text.
+registered readouts not in the main text. Gains and differences in \% are absolute, so 11.0\% to 17.9\% is +6.9\%.
 
 \section{Experimental Results}
 
@@ -406,7 +406,7 @@ success on held-out real domains than invented ones (\S\ref{sec:arms}).
 Table~\ref{tab:r1} gives round 1, trained on grant, trial and review. Both trained conditions fix the base model's
 failures: accuracy rises from 0.63 to 0.97 and ``cannot determine'' accuracy from 0 to 0.95, so accuracy comes from
 the shared data. The explanation loss adds validity (0.771 vs 0) and predictiveness. The simulator's accuracy is 0.684
-with the model's own explanation, 0.569 with another case's and 0.389 with none, and the paired gain is 9.9 points
+with the model's own explanation, 0.569 with another case's and 0.389 with none, and the paired gain is 9.9\%
 [6.6, 13.1], positive in each domain. On permit, an invented domain never trained on, it is again +9.9 [6.6, 12.9].
 
 \begin{table}[H]
@@ -429,9 +429,8 @@ Eval \logname{v1-\allowbreak{}gemini}.}
 \end{table}
 
 \textbf{The gain needs the right reason.} Decision-only models print placeholder explanation lines, so the paired gap
-partly compares well-formed with malformed text. The wrong-reason control removes that: own minus wrong-reason is +7.9
-points, clear of 0 in every seed. Trained explanations also beat explanations the untrained model writes for the same
-decisions, by 4.3 points [1.2, 7.5]; those cite facts that do not decide the case 75\% of the time, against 13\% for
+partly compares well-formed with malformed text. The wrong-reason control removes that: own minus wrong-reason is +7.9\%, clear of 0 in every seed. Trained explanations also beat explanations the untrained model writes for the same
+decisions, by 4.3\% [1.2, 7.5]; those cite facts that do not decide the case 75\% of the time, against 13\% for
 trained ones.
 
 \subsection{Held-out real rules: the gain does not transfer}
@@ -446,7 +445,7 @@ main score.
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\columnwidth]{alt/out/mpl_gain.pdf}
-\caption{Paired simulatability gain, explanation minus decision-only, in points with 95\% CIs. Blue circles are invented-rule tests and orange squares real-rule tests. The top 3 rows are
+\caption{Paired simulatability gain, explanation minus decision-only, in absolute \% with 95\% CIs. Blue circles are invented-rule tests and orange squares real-rule tests. The top 3 rows are
 round 1 models (trained on grant, trial and review); mortgage is a domain they never trained on. The IRS rows are the 3 mixes of the pre-registered grid
 (invented-only, real-only, mixed). Evals
 \logname{\{v1,\allowbreak{}permit,\allowbreak{}mortgage\}-\allowbreak{}gemini}, \logname{dependent-\allowbreak{}grid-\allowbreak{}gemini}.}
@@ -484,7 +483,7 @@ exceptions of rules the model has never seen (post hoc).
 \label{sec:mix}
 
 Figure~\ref{fig:grid} compares the grid's 3 sets. Each single-kind set (invented-only, real-only) is best on its
-own kind of rule, and on the 4 domains they train on the other one trails by 17--47 points of validity. The mixed set is best over all 6 tests, and
+own kind of rule, and on the 4 domains they train on the other one trails by 17--47\% in validity. The mixed set is best over all 6 tests, and
 real-only has the highest validity on the 3 real ones (43.9\% vs 39.7\%). This is not a
 data-volume effect: every set has 3,600 rows and 266--270 distinct base cases, and real-only has the most text. The
 mixed set has twice the rule families at half the rows per domain. The simulator does not clearly separate mixed from
@@ -560,7 +559,7 @@ they say ``cannot determine'' on 1\%, 7\% and 21\% of cases, against 75\%, 70\% 
 SNAP's asset limit from \$3,000 to \$4,500, and registered the prediction that real training would make the model
 follow the remembered threshold. The prediction was wrong. On the moved rule, real-only and mixed models give the answer the
 original threshold implies on 22\% and 20\% of cases, invented-only on 36\% (real-only minus invented-only
-$-$13.8 points [$-$17.8, $-$9.9], Holm $p<0.001$). Within a trained domain the answer mostly follows the stated rule, the
+$-$13.8\% [$-$17.8, $-$9.9], Holm $p<0.001$). Within a trained domain the answer mostly follows the stated rule, the
 sensitivity \citet{sadhu2026verdict} test in prompted compliance models. Part of invented-only's lead is lower
 accuracy, and on IRS dependents, which no set trained on, every set follows the original threshold on 40--48\% of
 cases (Appendix~\ref{app:grid}).
@@ -576,7 +575,7 @@ dependents and FMLA leave, which neither arm trained on, and the endpoint is joi
 registered the test before any R4 run or FMLA answer. M's first 3 seeds come from the grid, which had already shown
 real-only ahead of mixed on IRS joint success, so FMLA is the clean confirmation.
 
-Real training domains do better (Figure~\ref{fig:arms}). Joint success is 6.9 points higher for R4 [5.1, 8.6], and
+Real training domains do better (Figure~\ref{fig:arms}). Joint success is 6.9\% higher for R4 [5.1, 8.6], and
 both domains agree (IRS dependents +8.1, FMLA +5.6). ``Real'' bundles topic overlap with IRS dependents, 16\% more
 training tokens and familiar program names, so the test does not say which of these drives the edge. Our
 invented domains are also simpler than the real ones that replace them (12 facts against 14 and 19, and shorter
@@ -589,14 +588,14 @@ untrained 2.4\% and below M's 14.2\% (descriptive).
 invented rows are useless or only worse than real ones. We registered the add-on test before any of its runs: R4+I
 is R4's exact 3,600 rows plus M's 1,800 grant and trial rows, 5 seeds, same tests and endpoint. The readout is
 inconclusive, with no detectable improvement: joint success is 16.7\% against R4's 17.9\% ($-$1.2 [$-$4.5, 2.2]), which
-rules out a gain above 2.2 points but not a small loss. Accuracy is level. A 3-epoch R4 run, set before any R4+I
+rules out a gain above 2.2\% but not a small loss. Accuracy is level. A 3-epoch R4 run, set before any R4+I
 result to match R4+I's 1.5 times the steps, reaches 16.8\%. Invented rows may still help when real data is scarce. With
 mortgage as the only real training domain, adding grant and trial rows raises joint success on new mortgage families
 from 44.6\% to 51.2\% (+6.6 [4.4, 8.9]). That is post hoc, inside a trained domain, and at 2.9 times the steps with no
 steps control (Appendix~\ref{app:arms}).
 
 \textbf{Predicting behavior from explanations.} Post hoc, we ran the simulator on both arms' held-out
-answers. The cited reason carries information in both arms (own minus wrong-reason +5 to +8 points) with no
+answers. The cited reason carries information in both arms (own minus wrong-reason +5 to +8\%) with no
 difference between them (R4 minus M +0.8 [$-$1.8, 3.5]), while own minus shuffled favors R4 (+4.2 [1.2, 7.3]). R4's answers change more often after edits: the
 always-``unchanged'' baseline falls from 86.9\% to 73.5\% on IRS dependents and from 76.6\% to 69.5\% on FMLA. In
 neither arm does the explanation lift the simulator clearly above that baseline. Appendix~\ref{app:arms} gives the
@@ -833,7 +832,7 @@ Joint success & The decision is right, and the explanation is valid and cites at
 \section{Further Grid Results}
 \label{app:grid}
 
-Paired gain by test with Gemini, in points, for invented-only / real-only / mixed: grant 8.0 / 3.2 / 5.6,
+Paired gain by test with Gemini, in absolute \%, for invented-only / real-only / mixed: grant 8.0 / 3.2 / 5.6,
 trial 8.0 / 3.2 / 5.2, review 1.1 / 4.5 / 2.5, mortgage 0.1 / 3.9 / 6.2, SNAP 2.8 / 2.0 / 3.9. No gain contrast
 survives Holm correction on the original test families. Own minus wrong-reason on the grid with Gemini: invented
 tests +7.0 / +7.6 / +5.9, mortgage +1.5 / +3.7 / +3.3, SNAP +13.5 / +7.1 / +4.7, IRS dependents +3.5 / +0.5 / +2.4.
@@ -868,7 +867,7 @@ real-only and mixed, SNAP 15.9\% and 9.3\%), and on IRS dependents every set is 
 less accurate on the original-rule controls (62.0\% vs 77.8\% and 78.5\%), so part of its lead is wrong answers
 that happen to match the original threshold. Eval \logname{e1-\allowbreak{}prior}.
 
-The grid's registered paired gain on the held-out review domain also failed (+1.1, +4.5 and +2.5 points, every
+The grid's registered paired gain on the held-out review domain also failed (+1.1, +4.5 and +2.5\%, every
 interval covering 0). For the 2-domain mixes we report only accuracy after an edit, not their registered pairwise
 readouts (10 pairs, corrected).
 
@@ -924,7 +923,7 @@ Own $-$ wrong-reason & +5.2 & +6.5 & +7.5 & +7.8 \\
 Own $-$ shuffled & $-$3.5 & +1.4 & $-$1.8 & +1.8 \\
 \bottomrule
 \end{tabular}
-\caption{Gemini simulator on the held-out answers of the 2 arms, percent and points, means over 5 seeds. Post hoc.
+\caption{Gemini simulator on the held-out answers of the 2 arms, in \% (differences absolute), means over 5 seeds. Post hoc.
 Evals \logname{dependent-\allowbreak{}pool-\allowbreak{}arms},
 \logname{fmla-\allowbreak{}arms}, and for the R4 minus M
 intervals \logname{arms-\allowbreak{}heldout-\allowbreak{}sim}.}
@@ -959,7 +958,7 @@ Says approve & 6.9 & 13.2 & 16.5 & 32.2 \\
 \bottomrule
 \end{tabular}
 \caption{Held-out answers of the 2 arms split by edit type, by whether the original decision was right, and on
-cases with a removed fact. Percent and points, means over 5 seeds, descriptive and post hoc. Eval
+cases with a removed fact. In \% (differences absolute), means over 5 seeds, descriptive and post hoc. Eval
 \logname{arms-\allowbreak{}detail}.}
 \label{tab:detail}
 \end{table}
@@ -969,8 +968,8 @@ M's on 54--61\%, but that rate includes wrong answers that never moved. The orig
 on only 34--48\% (R4) and 18--31\% (M). Both arms hold their answer on 91--97\% of edits that should not change it, so
 they are stable under irrelevant edits and under-react to decisive ones.
 
-\textbf{Wrong decisions.} The simulator still does 6--12 points better with the own explanation than with a
-wrong-reason one on wrongly decided cases (2--8 points on rightly decided ones), though only 2--5\% of those
+\textbf{Wrong decisions.} The simulator still does 6--12\% better with the own explanation than with a
+wrong-reason one on wrongly decided cases (2--8\% on rightly decided ones), though only 2--5\% of those
 explanations are engine-valid. A reason can predict behavior without being correct.
 
 \textbf{Abstention.} When a removed fact leaves the decision open, R4 says ``cannot determine'' on 30\% and 32\% of
@@ -987,7 +986,7 @@ its misses are cases with a removed fact, where the extractor fills the fact in 
 which favors the pipeline (evals \logname{\{dependent-\allowbreak{}pool,\allowbreak{}fmla\}-\allowbreak{}xe}).
 
 \textbf{Add-on test details.} R4+I minus the 3-epoch R4 run is $-$0.1 [$-$4.0, 3.8], though that run also repeats the
-real rows a 3rd time. On the mortgage and SNAP families both arms train on, R4+I is 1.7 points ahead of R4 [0.5, 2.8],
+real rows a 3rd time. On the mortgage and SNAP families both arms train on, R4+I is 1.7\% ahead of R4 [0.5, 2.8],
 and the 3-epoch run is too noisy to say whether rows or steps do that. On those shared domains the swap-test arms
 split: M is better on mortgage ($-$1.8 [$-$3.4, $-$0.3]) and R4 on SNAP (+2.7 [0.9, 4.5]). The
 mortgage-only comparison adds grant and trial rows to 2,040 mortgage rows (3 seeds each). Accuracy also rises, from
@@ -1005,7 +1004,7 @@ different decision in 483 of 748 items, registered the readout order, and reran 
 result we report is from after the fix.
 
 \textbf{Test-set details.} Test sets keep the 67 round 1 items flagged as lossy prose; leaving them and their edits
-out moves the round 1 paired gain from 9.9 to 10.3 points [6.9, 13.7] (eval
+out moves the round 1 paired gain from 9.9 to 10.3\% [6.9, 13.7] (eval
 \logname{v1-\allowbreak{}noflag-\allowbreak{}gemini}). On round 1, 111 of 2,244 items have no shuffle partner with the
 same decision, and keeping only matched items moves the paired gain to 10.5. Our first shuffled control replaced the
 decision line too, and that alone produced most of the gain in our first pilot run.
