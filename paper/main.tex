@@ -191,9 +191,8 @@ An explanation result on invented rules needs a check on real ones before anyone
 
 \section{Introduction}
 
-More and more decisions are made by models that follow written rules. In these settings the answer is not enough. A
-reviewer needs the reason, and needs the reason to be the one the system acts on. A reason that sounds right but does
-not track the system's behavior is worse than none, because it earns trust the system has not earned. Compliance
+Models increasingly make decisions by applying written rules. A reviewer needs both the answer and the reason the system acted on. A reason that sounds right but does
+not track the system's behavior can mislead the reviewer. Compliance
 models often keep their verdict when the governing rule is removed or changed, and prompting does not reliably fix
 this \citep{sadhu2026verdict}.
 
@@ -211,7 +210,7 @@ predict \citep{hase2026counterfactual,zhou2026did}, and synthetic rule training 
 rules \citep{sun2024beyond}. We ask the question in between: \textbf{does training on invented, real or mixed rules
 make a model's explanations faithful on real rules it has not seen?}
 
-We make the question testable with 3 choices.
+Our setup has 3 parts.
 
 \textbf{Exact labels from a rule engine.} We write eligibility policies as numbered rules with thresholds, exceptions
 and defaults. A domain is 1 program's policies: we build 4 invented domains and 6 real ones from U.S. programs. A
@@ -276,7 +275,7 @@ that compliance verdicts often do not move, and that prompting fixes did not rel
 settings, models can be accurate while their stated reasons miss the factors that drive their predictions
 \citep{li2025evaluating}, and self-explanations on financial tasks diverge from feature attributions
 \citep{almarri2025measuring}. In a synthetic compliance environment, visible rules and plausible rationales do not
-guarantee compliance \citep{luo2026regusim}. These works diagnose the problem. We test which training rules reduce it.
+guarantee compliance \citep{luo2026regusim}. We test which training rules reduce this problem.
 
 \textbf{Simulatability as a faithfulness test.} \citet{chen2023do} define counterfactual simulatability, whether an
 explanation lets a reader predict the model's outputs on edited inputs, and find it low for GPT-4-class models. \citet{mayne2026positive} measure the simulator's gain from seeing the explanation, the basis of our score.
@@ -557,7 +556,7 @@ they say ``cannot determine'' on 1\%, 7\% and 21\% of cases, against 75\%, 70\% 
 
 \textbf{Stated rule or remembered rule?} We moved 1 threshold per real domain away from its real value, for example
 SNAP's asset limit from \$3,000 to \$4,500, and registered the prediction that real training would make the model
-follow the remembered threshold. It fails. On the moved rule, real-only and mixed models give the answer the
+follow the remembered threshold. The prediction was wrong. On the moved rule, real-only and mixed models give the answer the
 original threshold implies on 22\% and 20\% of cases, invented-only on 36\% (real-only minus invented-only
 $-$13.8 points [$-$17.8, $-$9.9], Holm $p<0.001$). Within a trained domain the answer mostly follows the stated rule, the
 sensitivity \citet{sadhu2026verdict} test in prompted compliance models. Part of invented-only's lead is lower
@@ -584,7 +583,7 @@ own minus wrong-reason, does not differ between arms ($-$0.4 [$-$1.9, 1.2], eval
 shows the grid's invented-only set, which is outside this matched test: on IRS dependents it reaches 7.8\%, above the
 untrained 2.4\% and below M's 14.2\% (descriptive).
 
-\textbf{Do invented rows help when added to real ones?} The swap test replaces domains, so it cannot say whether
+\textbf{Adding invented rows to real ones.} The swap test replaces domains, so it cannot say whether
 invented rows are useless or only worse than real ones. We registered the add-on test before any of its runs: R4+I
 is R4's exact 3,600 rows plus M's 1,800 grant and trial rows, 5 seeds, same tests and endpoint. The readout is
 inconclusive, with no detectable improvement: joint success is 16.7\% against R4's 17.9\% ($-$1.2 [$-$4.5, 2.2]), which
@@ -594,18 +593,17 @@ mortgage as the only real training domain, adding grant and trial rows raises jo
 from 44.6\% to 51.2\% (+6.6 [4.4, 8.9]). That is post hoc, inside a trained domain, and at 2.9 times the steps with no
 steps control (Appendix~\ref{app:arms}).
 
-\textbf{Do real-trained explanations predict behavior better?} Post hoc, we ran the simulator on both arms' held-out
+\textbf{Predicting behavior from explanations.} Post hoc, we ran the simulator on both arms' held-out
 answers. The cited reason carries information in both arms (own minus wrong-reason +5 to +8 points) with no
 difference between them (R4 minus M +0.8 [$-$1.8, 3.5]), while own minus shuffled favors R4 (+4.2 [1.2, 7.3]). R4's answers change more often after edits: the
 always-``unchanged'' baseline falls from 86.9\% to 73.5\% on IRS dependents and from 76.6\% to 69.5\% on FMLA. In
 neither arm does the explanation lift the simulator clearly above that baseline. Appendix~\ref{app:arms} gives the
 simulator table and splits the answers by edit type and by missing fact.
 
-\textbf{How far is this from a solver in the loop?} The untrained model, prompted for the same 4 lines, almost always
+\textbf{Comparison with a solver pipeline.} The untrained model, prompted for the same 4 lines, almost always
 denies and reaches 2.4\% and 1.0\% joint success. As a ceiling we ran a VERDICT-style pipeline on the same cases
 (post hoc, 1 run): Gemini 3.5 Flash-Lite extracts the facts as JSON and our engine decides. It reaches 87.7\% and
-85.2\%, so fine-tuning alone gets a sixth to a quarter of the pipeline's joint success. This is not a contest, since
-the engine holds the formalized rules (Appendix~\ref{app:arms}).
+85.2\%, so fine-tuning alone gets a sixth to a quarter of the pipeline's joint success. This is not a like-for-like comparison, since the engine has the formalized rules (Appendix~\ref{app:arms}).
 
 \section{What We Learned and Future Work}
 \label{sec:learned}
@@ -616,14 +614,12 @@ lines, so the paired gap needed the wrong-reason control. And the simulator's ed
 until we replaced it and reran every simulator pass (Appendix~\ref{app:process}). Pre-registration then made the
 failed IRS test usable, because its score and prediction were fixed in advance.
 
-\textbf{Accountability did not move as 1 thing.} Real training domains raised joint success, but whether they also make
-explanations predict behavior better is unsettled. A model can improve on 1 accountability check and not another, so each
-needs its own score.
+\textbf{Each accountability check needs its own score.} Real training domains raised joint success, but whether they also make
+explanations predict behavior better is unsettled. A model can improve on 1 accountability check and not another.
 
-\textbf{Invented rules are a good instrument and a poor proxy.} They give exact labels and no leakage, and they
+\textbf{Invented rules are useful for testing but overstate transfer.} They give exact labels and no leakage, and they
 overstate what transfers. As training data they teach the format (7.8\% joint success on IRS dependents against
-2.4\% untrained) and add no detectable improvement once 4 real domains are trained. A result on invented rules needs a
-real-rule check before anyone relies on it.
+2.4\% untrained) and add no detectable improvement once 4 real domains are trained.
 
 \textbf{Future work.} Varying the number of real rows, with and without invented ones at matched steps, would test
 whether invented rules help when real data is scarce. Invented domains built to match real ones in facts, defaults,
@@ -639,9 +635,7 @@ not seen. None did so reliably, so fine-tuning alone did not make the model acco
 rules. Explanation training makes decisions easier to predict on invented rules, and
 that gain does not carry to the held-out real domain we registered. Real training domains improve something else: more
 right decisions with valid explanations on held-out real rules (17.9\% vs 11.0\%), with no detectable improvement from
-adding invented rows. These levels are low, and a solver pipeline with formalized rules reaches 85--88\%. Where rules can
-be formalized, use a solver. Where they cannot, train on real rules, and check correctness and faithfulness separately on
-real rules the model has not seen.
+adding invented rows. These levels are low, and a solver pipeline with formalized rules reaches 85--88\%. We recommend a solver when the rules can be formalized. Otherwise, we suggest training on real rules and checking correctness and faithfulness separately on real rules the model has not seen.
 
 \section*{Limitations}
 
